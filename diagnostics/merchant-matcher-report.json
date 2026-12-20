@@ -1,0 +1,55 @@
+{
+  "scope": "Offline public reference coverage; no live-game audio was recorded or tested",
+  "source": "https://abibuilder.com/merchant",
+  "tests": {
+    "unit_suites": 5,
+    "result": "PASS",
+    "elapsed_seconds": 13.42,
+    "clean_gain_offset_cases": {
+      "correct": 160,
+      "total": 160
+    },
+    "synthetic_white_noise_6dB_cases": {
+      "correct": 160,
+      "total": 160
+    },
+    "synthetic_wind_under_180Hz_equal_rms_cases": {
+      "correct": 160,
+      "total": 160
+    },
+    "rolling_250ms_cases": {
+      "correct": 80,
+      "total": 80
+    },
+    "other_public_sound_actions": {
+      "false_positive": 0,
+      "total": 56
+    },
+    "strongest_4ms_fragments": {
+      "false_positive": 0,
+      "total": 20
+    }
+  },
+  "performance": {
+    "sample_rate": 48000,
+    "window_seconds": 2,
+    "warm_calls": 40,
+    "median_ms": 12.563599993882235,
+    "p95_ms": 16.441055000177585,
+    "max_ms": 17.80960000178311,
+    "initialization_ms": 46.05489999812562
+  },
+  "parameters": {
+    "threshold": 0.62,
+    "different_group_margin": 0.15,
+    "matching_sample_rate": 12000,
+    "full_reference_required": true,
+    "corroboration": "At least two 20ms blocks separated by 40ms with correlation >= .35"
+  },
+  "reference_files": 20,
+  "limitations": [
+    "Public reference playback does not establish live-raid accuracy.",
+    "Synthetic wind and white noise are not recordings from Farm or TV Station.",
+    "Different pitch, effects, or sounds not represented by these clips may still fail; original matcher remains available."
+  ]
+}

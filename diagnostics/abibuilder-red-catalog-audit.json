@@ -1,0 +1,864 @@
+{
+  "source": "https://abibuilder.com/merchant",
+  "retrievedOn": "2026-12-21",
+  "meta": {
+    "source": "https://abi-tracker.azurewebsites.net/GameInfo/Merchant",
+    "scrapedAt": "2026-09-22T21:19:14+03:00",
+    "dataVersion": "1.0.0.151.10",
+    "counts": {
+      "items": 189,
+      "pools": 310,
+      "profiles": 10,
+      "types": 19,
+      "sounds": 38
+    }
+  },
+  "redCount": 32,
+  "redSoundIds": [
+    6,
+    10,
+    14,
+    18,
+    22,
+    28,
+    30,
+    32,
+    33,
+    36
+  ],
+  "missingRedItems": [
+    {
+      "id": 498060004,
+      "name": "Voice of Civilization Gold Record",
+      "size": [
+        2,
+        2
+      ],
+      "slots": 4,
+      "soundId": 22,
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "id": 498060005,
+      "name": "Northern Stars Amber Drink",
+      "size": [
+        2,
+        2
+      ],
+      "slots": 4,
+      "soundId": 30,
+      "legacyTemplate": "g1_02.wav"
+    },
+    {
+      "id": 498070002,
+      "name": "EEG",
+      "size": [
+        2,
+        2
+      ],
+      "slots": 4,
+      "soundId": 22,
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "id": 498080002,
+      "name": "Phaethon's Clock",
+      "size": [
+        2,
+        2
+      ],
+      "slots": 4,
+      "soundId": 22,
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "id": 498080016,
+      "name": "Amber Heart of Heaven",
+      "size": [
+        2,
+        3
+      ],
+      "slots": 6,
+      "soundId": 18,
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "id": 498080025,
+      "name": "Double-Neck Lute",
+      "size": [
+        2,
+        3
+      ],
+      "slots": 6,
+      "soundId": 14,
+      "legacyTemplate": null
+    },
+    {
+      "id": 498140005,
+      "name": "MRID Clamshell Laptop",
+      "size": [
+        2,
+        2
+      ],
+      "slots": 4,
+      "soundId": 18,
+      "legacyTemplate": "g3_common.wav"
+    }
+  ],
+  "localRedKeysAbsentFromMerchant": [
+    "classified_docs",
+    "chaos_matter",
+    "utopia",
+    "robotic_arm"
+  ],
+  "notes": [
+    "Merchant is a merchant-eligible catalog, not the entire game inventory; absence is not evidence an original item is invalid.",
+    "Existing overlapping red items have consistent sound-group membership and slot counts; seven red item names are missing from the current overlay.",
+    "Sound 14 has no corresponding original template. Other six missing red names share already represented sound groups.",
+    "A sound group does not identify one item or its size; list candidates with per-item slots."
+  ],
+  "redItems": [
+    {
+      "iconId": 408080003,
+      "rarity": 6,
+      "referencePrice": 1373625,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1373625,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 30,
+      "id": 408080003,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408080003.png",
+      "name": "Vase",
+      "describe": "A vase that looks very expensive. It records the life of a nobleman.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Med_Glass_Up",
+      "dropSound": "Item_Misc_Med_Glass_Down",
+      "localKey": "vase",
+      "legacyTemplate": "g1_02.wav"
+    },
+    {
+      "iconId": 408080008,
+      "rarity": 6,
+      "referencePrice": 1540125,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1540125,
+      "size": [
+        3,
+        2
+      ],
+      "category": 40808,
+      "soundId": 28,
+      "id": 408080008,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408080008.png",
+      "name": "Gold Lion Statue",
+      "describe": "A valuable golden lion statue.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Prop_Acc_Statue_UP",
+      "dropSound": "Prop_Acc_Statue_Down",
+      "localKey": "lion",
+      "legacyTemplate": "g1_05.wav"
+    },
+    {
+      "iconId": 408080010,
+      "rarity": 6,
+      "referencePrice": 1415250,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1415250,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 32,
+      "id": 408080010,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408080010.png",
+      "name": "Antique Teapot",
+      "describe": "A rare antique ceramic teapot.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Prop_Acc_Teapot_UP",
+      "dropSound": "Prop_Acc_Teapot_Down",
+      "localKey": "teapot",
+      "legacyTemplate": "g1_01.wav"
+    },
+    {
+      "iconId": 408080029,
+      "rarity": 6,
+      "referencePrice": 1456875,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1456875,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 33,
+      "id": 408080029,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408080029.png",
+      "name": "Gem Necklace",
+      "describe": "Master goldsmiths set choice gemstones on just the right Onotos gold to create this dazzling necklace.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_GoldChain_Up",
+      "dropSound": "Item_GoldChain_Down",
+      "localKey": "necklace",
+      "legacyTemplate": [
+        "g1_03.wav",
+        "g1_04.wav"
+      ]
+    },
+    {
+      "iconId": 408080039,
+      "rarity": 6,
+      "referencePrice": 1581750,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1581750,
+      "size": [
+        2,
+        3
+      ],
+      "category": 40808,
+      "soundId": 36,
+      "id": 408080039,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408080039.png",
+      "name": "Majestic Sculpture",
+      "describe": "A forged sculpture made of plaster and gold. The exquisite details show that its maker was a master of their craft. According to the locals, the sculpture was once used as a decoration in a Marulos party and was the brightest star of the night.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Med_Statue_Up",
+      "dropSound": "Item_Misc_Med_Statue_Down",
+      "localKey": "feast_statue",
+      "legacyTemplate": "g6_common.wav"
+    },
+    {
+      "iconId": 408080041,
+      "rarity": 6,
+      "referencePrice": 1429080,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1429080,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 36,
+      "id": 408080041,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408080041.png",
+      "name": "Gold Snake",
+      "describe": "A golden serpent coiled tightly around some ore. Grab the wealth that falls into your lap and never let it go!",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Med_Statue_Up",
+      "dropSound": "Item_Misc_Med_Statue_Down",
+      "localKey": "white_snake",
+      "legacyTemplate": "g6_common.wav"
+    },
+    {
+      "iconId": 408080047,
+      "rarity": 6,
+      "referencePrice": 1532375,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1532375,
+      "size": [
+        1,
+        2
+      ],
+      "category": 40808,
+      "soundId": 18,
+      "id": 408080047,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408080047.png",
+      "name": "Skyhook Synchronized Array Mirror",
+      "describe": "The secondary reflector of the Skyhook Guidance System by Ring of Nibelungen. It entered the black market due to manufacturing defects. This collection of defective products allowed the public to gain a glimpse into Project Gungnir, yet at the same time, scholars of related fields started to express more doubts about the project.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": "lens_array",
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 408120013,
+      "rarity": 6,
+      "referencePrice": 1332000,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1332000,
+      "size": [
+        2,
+        1
+      ],
+      "category": 40812,
+      "soundId": 10,
+      "id": 408120013,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408120013.png",
+      "name": "TI Module",
+      "describe": "Components of a thermal imaging system.",
+      "categoryName": "Miscellaneous Military Item",
+      "pickupSound": "Item_Misc_ElectronicDevice_Up",
+      "dropSound": "Item_Misc_ElectronicDevice_Down",
+      "localKey": "thermal_module",
+      "legacyTemplate": "g2_common.wav"
+    },
+    {
+      "iconId": 408120019,
+      "rarity": 6,
+      "referencePrice": 1498500,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1498500,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40812,
+      "soundId": 10,
+      "id": 408120019,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/408120019.png",
+      "name": "Target Positioning Module",
+      "describe": "One of the components of the military laser rangefinder. This is the module for target positioning.",
+      "categoryName": "Miscellaneous Military Item",
+      "pickupSound": "Item_Misc_ElectronicDevice_Up",
+      "dropSound": "Item_Misc_ElectronicDevice_Down",
+      "localKey": "target_locator",
+      "legacyTemplate": "g2_common.wav"
+    },
+    {
+      "iconId": 498060003,
+      "rarity": 6,
+      "referencePrice": 1394769,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1394769,
+      "size": [
+        2,
+        3
+      ],
+      "category": 40806,
+      "soundId": 18,
+      "id": 498060003,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498060003.png",
+      "name": "Quantum 2000 Toy Robot",
+      "describe": "A toy robot designed by a well-known toy manufacturer in Colom. It can be programmed using a built-in cassette tape, and its actions recorded with a remote control. The robot also functions as a simple cassette player. Due to its high price, it was discontinued after a limited production run. Years later, its rarity has made it a valuable collector's item.",
+      "categoryName": "Household Items",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": "quantum2000",
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 498060004,
+      "rarity": 6,
+      "referencePrice": 1369290,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1369290,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40806,
+      "soundId": 22,
+      "id": 498060004,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498060004.png",
+      "name": "Voice of Civilization Gold Record",
+      "describe": "To commemorate humanity's systematic exploration of outer space, Colom's aerospace department commissioned the creation of a gold record, \"The Voice of Civilization.\" Its surface is etched with images of code and other special symbols that represent human civilization. The original record has flown through space on a detector. To memorialize this expedition, a few golden records were created using the exact same process. An aerospace engineer born in Kamona brought one of these back to their homeland, etching the words \"Song of Kamona\" onto the back of the record as a tribute to their home.",
+      "categoryName": "Household Items",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": null,
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498060005,
+      "rarity": 6,
+      "referencePrice": 1548111,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1548111,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40806,
+      "soundId": 30,
+      "id": 498060005,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498060005.png",
+      "name": "Northern Stars Amber Drink",
+      "describe": "Northern Stars is an aged, fruit-infused fermented beverage crafted by a long-established Tevilan distillery. Rumor has it that its recipe contains rare local wild berries and distilled alpine spring water, and that it was once reserved only for the high-ranking officials of the Northern Military Region. Each bottle is packed in an exquisite handmade walnut mechanical box. Later, the original distillery was shut down during the war, and both the recipe for Northern Stars and the box's unique craftsmanship were lost forever.",
+      "categoryName": "Household Items",
+      "pickupSound": "Item_Misc_Med_Glass_Up",
+      "dropSound": "Item_Misc_Med_Glass_Down",
+      "localKey": null,
+      "legacyTemplate": "g1_02.wav"
+    },
+    {
+      "iconId": 498070002,
+      "rarity": 6,
+      "referencePrice": 1524789,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1524789,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40807,
+      "soundId": 22,
+      "id": 498070002,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498070002.png",
+      "name": "EEG",
+      "describe": "The EEG is an advanced medical device developed by Toland Group's first medical department. It collects data on and monitors brain waves, providing essential, technological data to support medical diagnoses and scientific research. However, rumors have always circulated on the black market that the first medical department conducted illegal experiments on the brains of refugees to perfect this device.",
+      "categoryName": "Miscellaneous Medical Item",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": null,
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498080001,
+      "rarity": 6,
+      "referencePrice": 1620600,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1620600,
+      "size": [
+        2,
+        3
+      ],
+      "category": 40808,
+      "soundId": 22,
+      "id": 498080001,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080001.png",
+      "name": "Gilded Cage Music Box",
+      "describe": "One of Colom's most venerated watchmakers produced this limited-edition music box to commemorate 100 years in business. Delicately crafted in the form of a gilded cage, this stunning piece was sold out before it even hit the shelves.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": "birdcage",
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498080002,
+      "rarity": 6,
+      "referencePrice": 1531800,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1531800,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 22,
+      "id": 498080002,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080002.png",
+      "name": "Phaethon's Clock",
+      "describe": "The specter of Sumek still haunts the hearts of some people. Fearing the day they dread so much may come, these fearful folks created this special clock in the name of Phaethon, son of the sun god.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": null,
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498080003,
+      "rarity": 6,
+      "referencePrice": 1642800,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1642800,
+      "size": [
+        3,
+        2
+      ],
+      "category": 40808,
+      "soundId": 22,
+      "id": 498080003,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080003.png",
+      "name": "\"Dawn\"",
+      "describe": "An oil painting created by one of Tevila's most famous artists after the Sumek comet was discovered.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": "dawn",
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498080005,
+      "rarity": 6,
+      "referencePrice": 1507263,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1507263,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 22,
+      "id": 498080005,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080005.png",
+      "name": "Real Matrix",
+      "describe": "\"Face the truth or indulge in a fabrication?\" To commemorate the classic science-fiction film, the renowned Colom jewelry company has released a limited-edition gemstone collectible.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": "true_matrix",
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498080006,
+      "rarity": 6,
+      "referencePrice": 1647474,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1647474,
+      "size": [
+        2,
+        3
+      ],
+      "category": 40808,
+      "soundId": 22,
+      "id": 498080006,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080006.png",
+      "name": "Ancient Golden Mask Replica",
+      "describe": "Based on the golden mask of the most famous ruler in the history of the desert, this exquisite 1:1 replica was copied from the museum original. With the enormous amount of gold and gemstones used in its creation and the fact that it was handcrafted by contemporary masters, this modern replica is extremely valuable to collectors.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": "golden_mask",
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498080008,
+      "rarity": 6,
+      "referencePrice": 1363385,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1363385,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 18,
+      "id": 498080008,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080008.png",
+      "name": "Hefra Egg",
+      "describe": "The Hefra Egg, also known as the Tevila Egg, is a precious collectible from a series created by the famous Tevilan jeweler, Paul Auster. The egg is named after the Hefra River, the mother river of Tevila.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": "hemera_menu",
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 498080009,
+      "rarity": 6,
+      "referencePrice": 1366000,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1366000,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 18,
+      "id": 498080009,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080009.png",
+      "name": "Lyre",
+      "describe": "The lyre is one of the earliest plucked string instruments, often appearing as a symbol of music in the mythology of various nations in the Ocean Alliance. This particular lyre is an expensive custom collector's piece, made by a renowned luxury instrument workshop in Colom for its centennial celebration.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": "lyre",
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 498080010,
+      "rarity": 6,
+      "referencePrice": 1368615,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1368615,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 18,
+      "id": 498080010,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080010.png",
+      "name": "Heavenly Sphere",
+      "describe": "A precious collectible crafted by professional Eastern artisans. Its design is inspired by an important astronomical instrument from an ancient Eastern kingdom used for observing celestial phenomena. The dragon-shaped base supporting the armillary sphere represents the eight mountain pillars that hold up the sky in Eastern mythology.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": "armillary",
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 498080011,
+      "rarity": 6,
+      "referencePrice": 1371231,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1371231,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 22,
+      "id": 498080011,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080011.png",
+      "name": "Peacock Fan",
+      "describe": "A handheld fan handcrafted from peacock feathers, gold, and jewels. It was inspired by an ancient kingdom that revered peacocks. Legend has it that they used peacock feather fans as ceremonial regalia exclusively for the monarch, symbolizing royalty and protection.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": "peacock_feather",
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498080016,
+      "rarity": 6,
+      "referencePrice": 1395613,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1395613,
+      "size": [
+        2,
+        3
+      ],
+      "category": 40808,
+      "soundId": 18,
+      "id": 498080016,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080016.png",
+      "name": "Amber Heart of Heaven",
+      "describe": "A large piece of meteorite with a smooth cross-section, small enough that an adult could hold it with both hands. It's entirely deep iron-gray in color and has a large, translucent, yellowish-brown crystal structure embedded in its center, which emits a warm, amber-like luster under light. After this meteorite was purchased at an auction by a wealthy Kamona merchant, it was named the \"Amber Heart of Heaven.\"",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": null,
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 498080017,
+      "rarity": 6,
+      "referencePrice": 1371484,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1371484,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 36,
+      "id": 498080017,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080017.png",
+      "name": "Optoelectronic Hyperspace Model",
+      "describe": "A die-hard fan of Colom's sci-fi movies hired someone to create an optoelectronic model of a famous scene from a renowned sci-fi film about space travel. The model looks like the hyperspace shown in the movie.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Med_Statue_Up",
+      "dropSound": "Item_Misc_Med_Statue_Down",
+      "localKey": "photoelectric_model",
+      "legacyTemplate": "g6_common.wav"
+    },
+    {
+      "iconId": 498080018,
+      "rarity": 6,
+      "referencePrice": 1397806,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1397806,
+      "size": [
+        3,
+        2
+      ],
+      "category": 40808,
+      "soundId": 6,
+      "id": 498080018,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080018.png",
+      "name": "\"Destiny\" Gold Clay Tablet",
+      "describe": "A massive sintered clay tablet, dark brown and with slightly chipped edges. Its surface is engraved with gold cuneiform and astrological symbols. There's an image of a prophet in the center, flanked by vivid, precise, golden reliefs of Aries and Taurus. Research indicates this tablet resembles the astronomical records of an ancient river valley civilization, making it one of humanity's earliest astronomy documents.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Med_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Med_Metal_Crisp_Down",
+      "localKey": "destiny_tablet",
+      "legacyTemplate": "g4_common.wav"
+    },
+    {
+      "iconId": 498080019,
+      "rarity": 6,
+      "referencePrice": 1386839,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1386839,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40808,
+      "soundId": 33,
+      "id": 498080019,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080019.png",
+      "name": "Star of Kamona Pendant",
+      "describe": "A necklace with several massive aquamarine gems as its centerpieces, accented by a multitude of crushed diamonds. The main gems are a translucent aquamarine hue, almost entirely free of impurities, while the tightly encircled diamonds create a layered halo effect. Legend has it that the aquamarine pieces came from a giant uncut gemstone, named \"Mercury,\" that was unearthed in a Kamona mine and of a quality previously unseen in the region. A wealthy local merchant funded its cutting and polishing and commissioned a renowned jeweler to craft this necklace. Naming it the \"Star of Kamona,\" the merchant intended it to be a symbol of home. However, ever since its creation, every one of its owners has been drawn into conflict and each time it changed hands, it was accompanied by struggle and ruin.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_GoldChain_Up",
+      "dropSound": "Item_GoldChain_Down",
+      "localKey": "necklace",
+      "legacyTemplate": [
+        "g1_03.wav",
+        "g1_04.wav"
+      ]
+    },
+    {
+      "iconId": 498080025,
+      "rarity": 6,
+      "referencePrice": 1544333,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1544333,
+      "size": [
+        2,
+        3
+      ],
+      "category": 40808,
+      "soundId": 14,
+      "id": 498080025,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498080025.png",
+      "name": "Double-Neck Lute",
+      "describe": "A rare double-necked lute carved entirely from a single piece of mammoth ivory. The body features intricate relief carvings depicting excerpts from the heroic epic of Ostur III from the era of the Tevilan Empire. This lute was originally a family heirloom of a fallen noble family in southern Tevila. It changed hands several times during the war before it eventually found its way into the Dark Zone. Rumor has it that the noble attempted to flee to Colom with the lute but was detained at a border checkpoint, separating the instrument from its owner. Due to its precious material and intricate craftsmanship, it continues to fetch an extremely high price on the black market.",
+      "categoryName": "Collectibles",
+      "pickupSound": "Item_Misc_Big_Wood_Up",
+      "dropSound": "Item_Misc_Big_Wood_Down",
+      "localKey": null,
+      "legacyTemplate": null
+    },
+    {
+      "iconId": 498100001,
+      "rarity": 6,
+      "referencePrice": 1598400,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1598400,
+      "size": [
+        3,
+        2
+      ],
+      "category": 40810,
+      "soundId": 22,
+      "id": 498100001,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498100001.png",
+      "name": "Aerospace Navigator",
+      "describe": "A special navigation device once used in the Tevilan space program. This electromechanical analog computer uses an intricate system of gears, cams, and differentials to help spacecraft determine their position.",
+      "categoryName": "Instruments",
+      "pickupSound": "Item_Misc_Small_Metal_Crisp_Up",
+      "dropSound": "Item_Misc_Small_Metal_Crisp_Down",
+      "localKey": "aerospace_navigator",
+      "legacyTemplate": "g5_common.wav"
+    },
+    {
+      "iconId": 498100003,
+      "rarity": 6,
+      "referencePrice": 1397385,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1397385,
+      "size": [
+        3,
+        2
+      ],
+      "category": 40810,
+      "soundId": 18,
+      "id": 498100003,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498100003.png",
+      "name": "Three-Axis Gyro Controller Prototype",
+      "describe": "A miniature prototype of a three-axis gyroscope controller for aerospace use. The genuine device was used in Tevila's Blizzard space shuttle. As a prototype for a key component of a groundbreaking spacecraft, it is extremely valuable among elite collectors.",
+      "categoryName": "Instruments",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": "gyroscope",
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 498140001,
+      "rarity": 6,
+      "referencePrice": 1509600,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1509600,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40814,
+      "soundId": 18,
+      "id": 498140001,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498140001.png",
+      "name": "Prototype Calculation Module",
+      "describe": "A calculation module for the TESM-6 prototype computer produced by Svarog's military-industrial complex. It was once a contender for inclusion in Tevila's newest generation of supercomputers, but was beaten out in the final stages by a similar product produced by Omas' military-industrial complex. In the end, the TESM-6 project went bankrupt, and this module found its way onto the black market.",
+      "categoryName": "Electronics",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": "prototype_module",
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 498140003,
+      "rarity": 6,
+      "referencePrice": 1629947,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1629947,
+      "size": [
+        2,
+        3
+      ],
+      "category": 40814,
+      "soundId": 18,
+      "id": 498140003,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498140003.png",
+      "name": "Capsule TV",
+      "describe": "The Capsule TV is a brand-new smart TV. It's portable, has an HD display, and includes smart interaction features. It was once a major milestone for Global United Comms, part of their entry into the consumer entertainment market, but later on, increasingly fierce competition caused the Capsule TV to be pushed out by newer products. As a result, there aren't many units left, which have made them quite valuable to collectors.",
+      "categoryName": "Electronics",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": "capsule_tv",
+      "legacyTemplate": "g3_common.wav"
+    },
+    {
+      "iconId": 498140005,
+      "rarity": 6,
+      "referencePrice": 1512222,
+      "iconAvailable": true,
+      "kind": "item",
+      "contactPrice": 1512222,
+      "size": [
+        2,
+        2
+      ],
+      "category": 40814,
+      "soundId": 18,
+      "id": 498140005,
+      "iconUrl": "https://hexaov91.github.io/abi-assets/image/Normal/498140005.png",
+      "name": "MRID Clamshell Laptop",
+      "describe": "The first clamshell laptop introduced by MRID, and the world's first portable computer of its kind. It features a dark gray magnesium alloy body, with a rugged industrial design bearing the distinct mark of its era. Thanks to its sturdy magnesium alloy casing and solid-state storage technology, this machine was purchased by both the Colom military and the Colom Space Agency right after its launch, and used as onboard equipment for space shuttles executing low Earth orbit missions.",
+      "categoryName": "Electronics",
+      "pickupSound": "Item_Misc_Small_Metal_Blunt_Up",
+      "dropSound": "Item_Misc_Small_Metal_Blunt_Down",
+      "localKey": null,
+      "legacyTemplate": "g3_common.wav"
+    }
+  ]
+}
