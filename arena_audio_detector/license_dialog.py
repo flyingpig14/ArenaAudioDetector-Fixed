@@ -83,7 +83,8 @@ class LicenseDialog:
         dialog.bind("<Escape>", lambda event: dialog.destroy())
         dialog.grab_set()
         self.win.wait_window(dialog)
-        self.win.grab_set()
+        if self.win.winfo_exists():
+            self.win.grab_set()
 
     def _toggle(self):
         enabled = not self.first or self.agreed.get()

@@ -31,12 +31,12 @@ class ItemSizeTests(unittest.TestCase):
     def test_electronic_items_group_by_occupied_slots(self):
         entry = entry_for_sound(10)
         groups = group_items_by_size(entry["items"])
-        self.assertEqual([slots for slots, _ in groups], [1, 2, 3, 4])
-        self.assertEqual([key for key, _ in groups[1][1]],
+        self.assertEqual([slots for slots, _ in groups], [4, 3, 2, 1])
+        self.assertEqual([key for key, _ in dict(groups)[2]],
                          ["thermal_module", "oscilloscope",
                           "game_console", "floppy_drive", "vga_cable", "receiver", "signal_jammer", "dvd"])
-        self.assertEqual([key for key, _ in groups[2][1]], ["artillery_scope"])
-        self.assertEqual([key for key, _ in groups[3][1]],
+        self.assertEqual([key for key, _ in dict(groups)[3]], ["artillery_scope"])
+        self.assertEqual([key for key, _ in dict(groups)[4]],
                          ["target_locator", "antenna"])
 
     def test_grouping_never_drops_candidates_or_changes_colors(self):
@@ -53,7 +53,7 @@ class ItemSizeTests(unittest.TestCase):
                 self.assertEqual(items, [item for item in before
                                          if item_slots(item[0]) == slots])
             known = [slots for slots, _ in groups if slots is not None]
-            self.assertEqual(known, sorted(known))
+            self.assertEqual(known, sorted(known, reverse=True))
             if any(item_slots(key) is None for key, _ in before):
                 self.assertIsNone(groups[-1][0])
 
@@ -104,7 +104,7 @@ class ItemSizeTests(unittest.TestCase):
                  ("thermal_module", "red"), ("teapot", "red"),
                  ("necklace", "red")]
         groups = group_items_by_size(items)
-        self.assertEqual([slots for slots, _ in groups], [2, 4, 6, None])
+        self.assertEqual([slots for slots, _ in groups], [6, 4, 2, None])
         self.assertEqual(groups[-1][1], [items[0]])
         self.assertIn(items[-1], dict(groups)[4])
         self.assertEqual(Counter(item for _, candidates in groups for item in candidates),

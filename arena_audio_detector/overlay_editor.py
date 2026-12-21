@@ -38,11 +38,7 @@ class OverlayEditor:
         px = app.ui.px
         body = tk.Frame(self.win, bg=BG, padx=px(20), pady=px(18))
         body.pack(fill="both", expand=True)
-        title = tk.Frame(body, bg=BG)
-        title.pack(fill="x")
-        tk.Label(title, text=app.tr("quality"), font=BOLD, fg=INK, bg=BG).pack(side="left")
-        ttk.Button(title, text=app.tr("red_only"), command=self.red_only,
-                   style="Link.TButton", cursor="hand2").pack(side="right")
+        tk.Label(body, text=app.tr("quality"), font=BOLD, fg=INK, bg=BG).pack(anchor="w", pady=(0, px(6)))
         checks = tk.Frame(body, bg=BG)
         checks.pack(fill="x", pady=(0, px(8)))
         for color in RARITIES:
@@ -63,6 +59,10 @@ class OverlayEditor:
                               bg=BG, troughcolor="#DBE5F7", activebackground=BLUE,
                               highlightthickness=0, bd=0, command=self.refresh)
         self.scale.pack(fill="x")
+        self.scale_offset = 0
+        self.scale.bind("<ButtonPress-1>", self.start_scale_drag)
+        self.scale.bind("<B1-Motion>", self.drag_scale)
+        self.scale.bind("<ButtonRelease-1>", lambda event: "break")
         actions = tk.Frame(body, bg=BG)
         actions.pack(fill="x", pady=(px(20), 0))
         for key, command, style, side in (("reset", self.reset, "Link", "left"),
@@ -90,10 +90,18 @@ class OverlayEditor:
     def reset(self):
         self.load(OverlayOptions())
 
-    def red_only(self):
-        for color, var in self.colors.items():
-            var.set(color == "red")
-        self.refresh()
+    def start_scale_drag(self, event):
+        # Bypass Tk's repeating trough steps while retaining the thumb's grab offset.
+        if self.scale.identify(event.x, event.y) == "slider":
+            self.scale_offset = event.x - self.scale.coords()[0]
+        else:
+            self.scale_offset = 0
+        return self.drag_scale(event)
+
+    def drag_scale(self, event):
+        value = self.scale.tk.call(self.scale, "get", event.x - self.scale_offset, event.y)
+        self.scale.set(value)
+        return "break"
 
     def selection(self):
         return tuple(color for color, var in self.colors.items() if var.get())

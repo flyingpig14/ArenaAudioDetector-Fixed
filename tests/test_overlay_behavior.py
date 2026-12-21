@@ -98,7 +98,7 @@ class OverlayBehaviorTests(unittest.TestCase):
     def assert_candidate_rows(self, entry):
         candidates = ([(entry["item"], entry.get("color", "red"))]
                       if entry["kind"] == "single" else entry["items"])
-        candidates = sorted(candidates, key=lambda item: item_slots(item[0]) or float("inf"))
+        candidates = sorted(candidates, key=lambda item: -(item_slots(item[0]) or 0))
         labels = list(self.candidates())
         self.assertEqual(len(labels), len(candidates),
                          "Every candidate needs its own row; no group-only summary")
@@ -148,8 +148,8 @@ class OverlayBehaviorTests(unittest.TestCase):
                                             ("target_locator", "red"),
                                             ("future_item_not_yet_verified", "purple")]})
         self.assert_passive()
-        expected = [("Thermal Imaging Module", "2 slots"), ("Artillery Scope", "3 slots"),
-                    ("Target Locator Module", "4 slots"),
+        expected = [("Target Locator Module", "4 slots"), ("Artillery Scope", "3 slots"),
+                    ("Thermal Imaging Module", "2 slots"),
                     ("future_item_not_yet_verified", "? slots")]
         self.assertEqual(self.candidate_text(), expected,
                          "Keep unknown candidates, each with its own size label")

@@ -6,7 +6,7 @@ import tkinter as tk
 
 from arena_audio_detector.appearance import Appearance, OVERLAY
 from arena_audio_detector.i18n import I18n
-from arena_audio_detector.items_data import ITEM_MAP, visible_candidates
+from arena_audio_detector.items_data import ITEM_MAP, item_slots, visible_candidates
 from arena_audio_detector.overlay_editor import OverlayEditor
 from arena_audio_detector.settings_store import SettingsStore, OverlayOptions
 
@@ -14,15 +14,18 @@ from arena_audio_detector.settings_store import SettingsStore, OverlayOptions
 class CandidateFilterTests(unittest.TestCase):
     def test_only_red_keeps_all_matching_red_candidates(self):
         red = visible_candidates(ITEM_MAP[10], ("red",))
-        self.assertEqual(red, [("thermal_module", "red"),
-                               ("target_locator", "red")])
+        self.assertEqual(red, [("target_locator", "red"), ("thermal_module", "red")])
         self.assertEqual(visible_candidates(ITEM_MAP[32], ("blue",)), [])
 
-    def test_four_slot_candidates_precede_six_slot_candidates_in_catalog_order(self):
+    def test_six_slot_candidates_precede_four_slot_candidates_in_catalog_order(self):
         red = visible_candidates(ITEM_MAP[22], ("red",))
         self.assertEqual([key for key, _ in red], [
-            "peacock_feather", "true_matrix", "civilization_record", "eeg", "phaethon_clock",
-            "golden_mask", "aerospace_navigator", "birdcage", "dawn"])
+            "golden_mask", "aerospace_navigator", "birdcage", "dawn",
+            "peacock_feather", "true_matrix", "civilization_record", "eeg", "phaethon_clock"])
+
+    def test_red_items_show_six_then_four_then_two_slots(self):
+        red = visible_candidates(ITEM_MAP[18], ("red",))
+        self.assertEqual([item_slots(key) for key, _ in red], [6]*4 + [4]*5 + [2])
 
     def test_blue_items_are_opt_in(self):
         for entry in ITEM_MAP.values():
@@ -51,6 +54,24 @@ class EditorTests(unittest.TestCase):
         self.editor = OverlayEditor(self.app)
         root.update()
 
+    def select_red(self):
+        for color, var in self.editor.colors.items():
+            var.set(color == "red")
+        self.editor.refresh()
+
+    def test_track_press_stays_at_pointer_and_drag_follows_motion(self):
+        scale = self.editor.scale
+        for target, end in ((130, 145), (95, 85)):
+            x, y = scale.coords(target)
+            scale.event_generate("<ButtonPress-1>", x=x, y=y)
+            scale.after(650, self.app.root.quit)
+            self.app.root.mainloop()
+            self.assertEqual(scale.get(), target)
+            x, y = scale.coords(end)
+            scale.event_generate("<B1-Motion>", x=x, y=y)
+            scale.event_generate("<ButtonRelease-1>", x=x, y=y)
+            self.assertEqual(scale.get(), end)
+
     def test_empty_selection_blocks_save_and_cancel_discards_edits(self):
         editor = self.editor
         for var in editor.colors.values():
@@ -59,7 +80,7 @@ class EditorTests(unittest.TestCase):
         self.assertTrue(editor.save_button.instate(["disabled"]))
         editor.save()
         self.assertTrue(editor.win.winfo_exists())
-        editor.red_only()
+        self.select_red()
         self.assertEqual(len(editor.rows.winfo_children()), 1)
         editor.close()
         self.assertFalse(editor.preview.winfo_exists())
@@ -67,7 +88,7 @@ class EditorTests(unittest.TestCase):
 
     def test_only_red_shows_odds_and_mixed_selection_removes_them(self):
         editor = self.editor
-        editor.red_only()
+        self.select_red()
         self.assertEqual(editor.rows.winfo_children()[0].winfo_children()[2].cget("text"),
                          "普7/1%  普25/41%  稀25/0%  稀45/0%  罕47/50%")
         editor.colors["gold"].set(True)
@@ -76,7 +97,7 @@ class EditorTests(unittest.TestCase):
 
     def test_drag_scale_filter_save_and_reopen(self):
         editor = self.editor
-        editor.red_only()
+        self.select_red()
         editor.scale.set(120)
         self.app.root.update()
         editor.start_drag(SimpleNamespace(x_root=editor.preview.winfo_x()+4,

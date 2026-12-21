@@ -43,6 +43,7 @@ def detect_system_language():
 
 STR = {
     "zh": {
+        "startup_failed": "启动失败，请关闭已打开的识别窗口后重试。",
         "overlay_settings": "浮窗设置",
         "preview_move": "拖动预览框调整位置",
         "overlay_scale": "浮窗大小",
@@ -51,7 +52,6 @@ STR = {
         "gold": "金",
         "purple": "紫",
         "blue": "蓝",
-        "red_only": "只看红色",
         "select_one": "请至少选择一种品质",
         "save": "保存",
         "cancel": "取消",
@@ -92,6 +92,7 @@ STR = {
         "conflict": "不可用，保留 {shortcut}"
     },
     "en": {
+        "startup_failed": "Startup failed. Close any open detector windows and retry.",
         "overlay_settings": "Overlay",
         "preview_move": "Drag this preview to move",
         "overlay_scale": "Scale",
@@ -100,7 +101,6 @@ STR = {
         "gold": "Gold",
         "purple": "Purple",
         "blue": "Blue",
-        "red_only": "Red only",
         "select_one": "Select at least one rarity",
         "save": "Save",
         "cancel": "Cancel",
@@ -141,6 +141,7 @@ STR = {
         "conflict": "Kept {shortcut} · unavailable"
     },
     "ja": {
+        "startup_failed": "起動できません。検出ウィンドウを閉じて再試行してください。",
         "overlay_settings": "表示設定",
         "preview_move": "プレビューをドラッグして移動",
         "overlay_scale": "表示倍率",
@@ -149,7 +150,6 @@ STR = {
         "gold": "金",
         "purple": "紫",
         "blue": "青",
-        "red_only": "赤のみ",
         "select_one": "品質を1つ以上選択してください",
         "save": "保存",
         "cancel": "キャンセル",
@@ -190,6 +190,7 @@ STR = {
         "conflict": "変更不可 · {shortcut} を維持"
     },
     "ru": {
+        "startup_failed": "Ошибка запуска. Закройте окна детектора и повторите попытку.",
         "overlay_settings": "Оверлей",
         "preview_move": "Перетащите для перемещения",
         "overlay_scale": "Масштаб",
@@ -198,7 +199,6 @@ STR = {
         "gold": "Золото",
         "purple": "Фиолет.",
         "blue": "Синий",
-        "red_only": "Только красные",
         "select_one": "Выберите хотя бы один цвет",
         "save": "Сохранить",
         "cancel": "Отмена",
@@ -292,11 +292,11 @@ ITEMS_RAW = {
  "drill": ("电钻", "Power Drill", "電動ドリル", "Дрель"),
  "tool_kit": ("工具套组", "Tool Kit", "ツールキット", "Набор инструментов"),
  "artillery_shell": ("炮弹", "Artillery Shell", "砲弾", "Артиллерийский снаряд"),
- "destiny_tablet": ("大金天命泥板", "Destiny Clay Tablet", "天命の粘土板", "Глиняная табличка судьбы"),
+ "destiny_tablet": ("天命泥板", "Destiny Clay Tablet", "天命の粘土板", "Глиняная табличка судьбы"),
  "steel_pipe": ("钢管", "Steel Pipe", "スチールパイプ", "Стальная труба"),
  "car_battery": ("汽车蓄电池", "Car Battery", "カーバッテリー", "Автомобильный аккумулятор"),
  "titanium_plate": ("钛合金钢板", "Titanium Alloy Plate", "チタン合金板", "Титановая пластина"),
- "golden_mask": ("大金黄金面具", "Golden Mask", "黄金マスク", "Золотая маска"),
+ "golden_mask": ("黄金面具", "Golden Mask", "黄金マスク", "Золотая маска"),
  "aerospace_navigator": ("航天导航仪", "Aerospace Navigator", "宇宙ナビゲーター", "Аэрокосмический навигатор"),
  "peacock_feather": ("孔雀羽扇", "Peacock Fan", "孔雀の羽扇", "Павлиний веер"),
  "true_matrix": ("真实矩阵", "True Matrix", "トゥルーマトリックス", "Истинная матрица"),

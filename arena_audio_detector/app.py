@@ -19,6 +19,7 @@ from arena_audio_detector.merchant_matcher import MerchantMatcher
 from arena_audio_detector.overlay import OverlayWindow
 from arena_audio_detector.overlay_editor import OverlayEditor
 from arena_audio_detector.settings_store import SettingsStore
+from arena_audio_detector.single_instance import InstanceError, mark_main_window, replace_previous
 
 
 def preferred_source(sources, saved):
@@ -32,16 +33,19 @@ def preferred_source(sources, saved):
 
 class App:
     def __init__(self):
-        self.root = tk.Tk()
-        self.root.withdraw()
-        self.settings = SettingsStore()
-        self.i18n = I18n()
-        self.tr = self.i18n.t
-        self.ui = Appearance(self.root)
-        self.theme = OVERLAY
-        self.root.title(f"{self.tr('title')}  v{__version__}")
-        from arena_audio_detector.license_dialog import LicenseDialog
-        dialog = LicenseDialog(self)
+        with replace_previous():
+            self.root = tk.Tk()
+            self.root.withdraw()
+            self.settings = SettingsStore()
+            self.i18n = I18n()
+            self.tr = self.i18n.t
+            self.ui = Appearance(self.root)
+            self.theme = OVERLAY
+            self.root.title(f"{self.tr('title')}  v{__version__}")
+            from arena_audio_detector.license_dialog import LicenseDialog
+            dialog = LicenseDialog(self)
+            self.root.protocol("WM_DELETE_WINDOW", dialog.win.destroy)
+            mark_main_window(self.root)
         self.root.wait_window(dialog.win)
         if not dialog.accepted:
             self.root.destroy()
@@ -308,4 +312,10 @@ def main():
         from arena_audio_detector.app_paths import user_data_dir
         from arena_audio_detector.selftest import run
         return 0 if run(os.path.join(user_data_dir(), "selftest_report.txt")) else 1
-    App()
+    try:
+        App()
+    except InstanceError as error:
+        import ctypes
+        lang = I18n()
+        ctypes.windll.user32.MessageBoxW(None, f"{lang.t('startup_failed')}\n{error}", lang.t("title"), 16)
+        return 1

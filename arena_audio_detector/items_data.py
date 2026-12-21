@@ -270,7 +270,7 @@ def item_slots(item_key):
 
 
 def group_items_by_size(items):
-    """Group (item_key, color) pairs by slot count, ascending; unknown last.
+    """Group (item_key, color) pairs by slot count, descending; unknown last.
 
     Preserve the original order and every candidate within each size group.
     Size metadata must never silently eliminate possible same-sound items.
@@ -279,7 +279,7 @@ def group_items_by_size(items):
     for item in items:
         groups.setdefault(item_slots(item[0]), []).append(item)
     return [(slots, groups[slots]) for slots in
-            sorted(groups, key=lambda slots: (slots is None, slots or 0))]
+            sorted(groups, key=lambda slots: (slots is None, -(slots or 0)))]
 
 
 def entry_for_sound(sound_id):
