@@ -85,7 +85,7 @@ class OverlayBehaviorTests(unittest.TestCase):
                          "Showing a result must preserve the previous foreground window")
 
     def rows(self):
-        return self.overlay.body.winfo_children()
+        return [row for row in self.overlay.body.winfo_children() if row.winfo_class() != "SlotDivider"]
 
     def candidates(self):
         for row in self.rows():

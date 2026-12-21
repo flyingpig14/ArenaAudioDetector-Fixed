@@ -89,11 +89,23 @@ class EditorTests(unittest.TestCase):
     def test_only_red_shows_odds_and_mixed_selection_removes_them(self):
         editor = self.editor
         self.select_red()
-        self.assertEqual(editor.rows.winfo_children()[0].winfo_children()[2].cget("text"),
-                         "普7/1%  普25/41%  稀25/0%  稀45/0%  罕47/50%")
+        panel = editor.rows.winfo_children()[0].winfo_children()[2]
+        self.assertEqual([label.cget("text") for label in panel.winfo_children()],
+                         ["普", "1%", "普（高）", "41%", "稀", "0%", "稀（高）", "0%", "罕", "50%"])
         editor.colors["gold"].set(True)
         editor.refresh()
-        self.assertTrue(all(len(row.winfo_children()) == 2 for row in editor.rows.winfo_children()))
+        self.assertTrue(all(len(row.winfo_children()) == 2 for row in editor.rows.winfo_children()
+                            if row.winfo_class() != "SlotDivider"))
+
+    def test_dividers_only_between_sizes_and_high_tiers_follow_slot_count(self):
+        self.app.overlay.result = ITEM_MAP[18]
+        self.select_red()
+        rows = self.editor.rows.winfo_children()
+        self.assertEqual([i for i, row in enumerate(rows) if row.winfo_class() == "SlotDivider"], [4, 10])
+        for index, expected in [(0, ["普", "稀", "罕", "罕（高）"]),
+                                (5, ["普", "稀", "稀（高）", "罕", "罕（高）"])]:
+            labels = rows[index].winfo_children()[2].winfo_children()
+            self.assertEqual([label.cget("text") for label in labels[::2]], expected)
 
     def test_drag_scale_filter_save_and_reopen(self):
         editor = self.editor
