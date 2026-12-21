@@ -1,4 +1,4 @@
-# ArenaAudioDetector — 私有维护版
+# ArenaAudioDetector — 社区维护版
 
 保存 2026-12-21 用户确认可用的版本：`1.0-fixed-20261221-red-sounds`。
 
