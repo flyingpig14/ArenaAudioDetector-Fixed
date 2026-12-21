@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import numpy as np
 from arena_audio_detector.audio_io import load_wav
+from arena_audio_detector.merchant_odds import NON_RED_SOUNDS
 
 MATCH_SR = 12000
 SCORE_THRESHOLD = 0.62
@@ -54,13 +55,15 @@ def _trim_reference(y):
 
 
 class MerchantMatcher:
-    def __init__(self, directory):
+    def __init__(self, directory, *, non_red=False):
         self.directory = Path(directory)
         manifest = json.loads((self.directory / "manifest.json").read_text(encoding="utf-8"))
         self.templates = []
         self._fft_cache = {}
         self.last_diagnostic = {"status": "idle", "reason": "idle"}
         for item in manifest["templates"]:
+            if (item["group"] in NON_RED_SOUNDS) != non_red:
+                continue
             path = self.directory / item["file"]
             y, sr = load_wav(str(path), target_sr=48000)
             y = _trim_reference(_prepare(y, sr))

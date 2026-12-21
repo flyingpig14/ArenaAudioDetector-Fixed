@@ -241,14 +241,18 @@ class App:
         try:
             with open(resource_path("config.json"), encoding="utf-8") as f:
                 cfg = json.load(f)
-            matcher = MerchantMatcher(resource_path("merchant_templates"))
+            bank = resource_path("merchant_templates")
+            matcher = MerchantMatcher(bank)
+            non_red_matcher = MerchantMatcher(bank, non_red=True)
             chunk_ms = cfg["chunk_duration_ms"]
             self.capture = AudioCapture(self.selected_source, chunk_ms=chunk_ms)
             self.session = threading.Event()
             self.capture.start()
             self.worker = threading.Thread(
                 target=run_match_loop, args=(self.ui_q, self.capture, matcher, self.session),
-                kwargs={"window_chunks": int(cfg["buffer_seconds"] * 1000 / chunk_ms),
+                kwargs={"non_red_matcher": non_red_matcher,
+                        "red_only": lambda: self.overlay.options.rarities == ("red",),
+                        "window_chunks": int(cfg["buffer_seconds"] * 1000 / chunk_ms),
                         "cooldown": cfg["cooldown_ms"] / 1000}, daemon=True)
             self.worker.start()
             self.is_listening = True

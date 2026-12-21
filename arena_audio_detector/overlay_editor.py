@@ -4,7 +4,7 @@ from tkinter import ttk
 
 from arena_audio_detector.appearance import BG, BLUE, BOLD, FONT, INK, MUTED
 from arena_audio_detector.items_data import RARITIES, entry_for_sound, visible_candidates
-from arena_audio_detector.overlay import draw_rows, place_window
+from arena_audio_detector.overlay import draw_non_red, draw_rows, place_window
 from arena_audio_detector.settings_store import MAX_SCALE, MIN_SCALE, OverlayOptions
 
 CHECK_COLORS = dict(red="#C32D46", gold="#946009", purple="#7941C4", blue="#2457BD")
@@ -124,7 +124,10 @@ class OverlayEditor:
         candidates = [(examples[color], color) for color in colors]
         if self.app.overlay.result:
             candidates = visible_candidates(self.app.overlay.result, colors) or candidates
-        width, height = draw_rows(self.rows, self.app, candidates, self.scale.get(), colors)
+        if colors == ("red",) and self.app.overlay.result and self.app.overlay.result["kind"] == "non_red":
+            width, height = draw_non_red(self.rows, self.app, self.scale.get())
+        else:
+            width, height = draw_rows(self.rows, self.app, candidates, self.scale.get(), colors)
         self.size = width, height + self.handle.winfo_reqheight()
         place_window(self.preview, self.position, *self.size)
         self.preview.deiconify()

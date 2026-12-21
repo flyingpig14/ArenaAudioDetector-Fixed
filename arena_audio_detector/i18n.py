@@ -43,6 +43,7 @@ def detect_system_language():
 
 STR = {
     "zh": {
+        "not_red": "不是红",
         "startup_failed": "启动失败，请关闭已打开的识别窗口后重试。",
         "overlay_settings": "浮窗设置",
         "preview_move": "拖动预览框调整位置",
@@ -93,6 +94,7 @@ STR = {
         "conflict": "不可用，保留 {shortcut}"
     },
     "en": {
+        "not_red": "No red items",
         "startup_failed": "Startup failed. Close any open detector windows and retry.",
         "overlay_settings": "Overlay",
         "preview_move": "Drag this preview to move",
@@ -143,6 +145,7 @@ STR = {
         "conflict": "Kept {shortcut} · unavailable"
     },
     "ja": {
+        "not_red": "赤なし",
         "startup_failed": "起動できません。検出ウィンドウを閉じて再試行してください。",
         "overlay_settings": "表示設定",
         "preview_move": "プレビューをドラッグして移動",
@@ -193,6 +196,7 @@ STR = {
         "conflict": "変更不可 · {shortcut} を維持"
     },
     "ru": {
+        "not_red": "Нет красных",
         "startup_failed": "Ошибка запуска. Закройте окна детектора и повторите попытку.",
         "overlay_settings": "Оверлей",
         "preview_move": "Перетащите для перемещения",

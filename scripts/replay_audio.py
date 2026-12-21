@@ -10,7 +10,6 @@ import numpy as np
 
 BASE = Path(__file__).resolve().parents[1]
 ROOT = BASE / "arena_audio_detector"
-CORPUS = BASE / "tests" / "negative_audio"
 from arena_audio_detector.audio_io import load_wav
 from arena_audio_detector.audio_stream import run_match_loop
 from arena_audio_detector.merchant_matcher import MerchantMatcher
@@ -39,6 +38,7 @@ def main():
     config = json.loads((ROOT / "config.json").read_text())
     size = int(RATE * config["chunk_duration_ms"] / 1000)
     matcher = MerchantMatcher(ROOT / "merchant_templates")
+    non_red_matcher = MerchantMatcher(ROOT / "merchant_templates", non_red=True)
     cases = defaultdict(list)
     rng = np.random.default_rng(4120)
 
@@ -55,16 +55,14 @@ def main():
 
         events = SimpleNamespace(put=publish)
         run_match_loop(events, capture, matcher, event,
+                       non_red_matcher=non_red_matcher, red_only=lambda: True,
                        window_chunks=int(config["buffer_seconds"] * RATE / size),
                        cooldown=config["cooldown_ms"] / 1000, clock=lambda: capture.end / RATE)
         cases[condition].append(dict(name=name, expected=expected, hits=hits))
 
-    for row in json.loads((CORPUS / "manifest.json").read_text()):
-        y, _ = load_wav(str(CORPUS / row["file"]))
-        replay("other_sounds", row["file"], np.pad(y * .7, (11184, 24000)))
-
     bank = ROOT / "merchant_templates"
-    for row in json.loads((bank / "manifest.json").read_text())["templates"]:
+    references = json.loads((bank / "manifest.json").read_text())["templates"]
+    for row in references:
         name, target = row["file"], row["group"]
         y, _ = load_wav(str(bank / name))
         for onset, gain in [(624, .7), (11184, .05), (11856, .7)]:
@@ -89,8 +87,7 @@ def main():
                   seed=4120, summary=summary, cases=cases)
     (BASE / "build").mkdir(exist_ok=True)
     (BASE / "build" / "merchant_stream_results.json").write_text(json.dumps(report, indent=2))
-    return int(any(summary[name]["correct"] != count for name, count in
-                   (("clean", 60), ("white_noise_6dB", 60), ("other_sounds", 56))))
+    return int(any(summary[name]["correct"] != 3 * len(references) for name in ("clean", "white_noise_6dB")))
 
 
 if __name__ == "__main__":

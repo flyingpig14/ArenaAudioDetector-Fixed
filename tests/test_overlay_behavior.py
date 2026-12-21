@@ -16,7 +16,7 @@ from arena_audio_detector import overlay
 from arena_audio_detector.settings_store import OverlayOptions
 from arena_audio_detector.items_data import RARITIES
 from arena_audio_detector.i18n import I18n, LANGS
-from arena_audio_detector.items_data import ITEM_MAP, item_slots
+from arena_audio_detector.items_data import ITEM_MAP, entry_for_sound, item_slots
 
 
 @unittest.skipUnless(sys.platform == "win32", "Windows native overlay behavior")
@@ -188,6 +188,20 @@ class OverlayBehaviorTests(unittest.TestCase):
                     self.assert_candidate_rows(ITEM_MAP[sound_id])
                     self.assert_rows_fit()
                     self.assert_passive()
+
+    def test_non_red_notice_only_replaces_candidates_in_red_only_mode(self):
+        self.app.i18n.set_lang("zh")
+        entry = entry_for_sound(1)
+        self.overlay.show_result(entry)
+        self.assertIsNone(self.overlay.result)
+        self.overlay.options = OverlayOptions(rarities=("red",))
+        self.overlay.show_result(ITEM_MAP[18])
+        self.overlay.show_result(entry)
+        self.assert_passive()
+        self.assertEqual([label.cget("text") for label in self.rows()], ["不是红"])
+        self.overlay.show_result(ITEM_MAP[32])
+        self.assert_passive()
+        self.assertEqual(len(self.rows()[0].winfo_children()), 3)
 
     def test_red_odds_fit_and_remain_passive(self):
         self.app.i18n.set_lang("zh")

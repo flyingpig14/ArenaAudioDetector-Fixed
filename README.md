@@ -2,7 +2,7 @@
 
 Windows 本地音效识别工具。监听《暗区突围：无限》的拾取和放下音效，默认在屏幕右上角显示候选物品和占用格数。浮窗不抢焦点，鼠标可穿透，4 秒后自动隐藏。
 
-**[下载 v1.0.2 · Windows x64 单文件 EXE](https://github.com/flyingpig14/ArenaAudioDetector-Fixed/releases/download/v1.0.2/ArenaAudioDetector_v1.0.2_windows_x64.exe)** · [发行说明](https://github.com/flyingpig14/ArenaAudioDetector-Fixed/releases/tag/v1.0.2)
+**[下载 v1.0.4 · Windows x64 单文件 EXE](https://github.com/flyingpig14/ArenaAudioDetector-Fixed/releases/download/v1.0.4/ArenaAudioDetector_v1.0.4_windows_x64.exe)** · [发行说明](https://github.com/flyingpig14/ArenaAudioDetector-Fixed/releases/tag/v1.0.4)
 
 无需安装 Python。请先确认游戏规则允许使用此类工具。多个物品可能共用音效，识别结果仅供参考。
 
@@ -26,9 +26,13 @@ Windows 本地音效识别工具。监听《暗区突围：无限》的拾取和
 - 拖动蓝色标题条或预览内容，在主屏幕内选择位置。点击滑轨可直接定位，拖动滑块可将宽度和字号缩放到 70% 至 160%，高度随候选数量变化。长列表接近屏幕边缘时会自动调整。
 - 默认勾选红、金、紫。蓝色可单独开启。至少要选一种品质。
 - 勾选后立即更新预览。打开设置时若已有结果，会优先预览当前候选。保存后应用设置，取消则放弃本次修改。正常浮窗始终鼠标穿透。
-- 品质设置只影响显示。不同品质的物品可共用同一音效，即使只显示红色，也无法断定实际物品为红色。没有符合筛选条件的候选时不弹窗。
+- 不同品质的物品可共用同一音效，即使只显示红色，也无法断定实际物品为红色。
 
-**v1.0.3 预览版**按格数从大到小排列候选，用横线分隔不同格数。只勾选红色时显示货物档次和概率，其他品质组合只显示名称和格数。
+浮窗按格数从大到小排列候选，用横线分隔不同格数。只勾选红色时显示货物档次和概率，其他品质组合只显示名称和格数。
+
+只勾红色时，如果识别出的音效在行商目录中没有任何红色候选，浮窗显示“不是红”。未识别或结果不明确时不弹出新提示。共用音效的红、紫物品仍可能混淆。
+
+![无红色候选提示](docs/images/non_red.png)
 
 例如 `同步阵列镜片  2格  普 1%  普（高）41%  稀 0%  稀（高）0%  罕 50%`。普、稀、罕分别指神秘货物、稀有神秘货物、Rare Mystery Cargo（暂译为罕见神秘货物）。同格数、同档次有两种售价时，较高的一档标注「（高）」。只有一种售价时不加标记。
 
@@ -41,7 +45,7 @@ Windows 本地音效识别工具。监听《暗区突围：无限》的拾取和
 | 路径 | 内容 |
 | --- | --- |
 | [arena_audio_detector/](arena_audio_detector/) | 应用、音频采集、匹配器、浮窗和音效模板 |
-| [tests/](tests/) | 功能测试和非目标音效 |
+| [tests/](tests/) | 功能测试和音效识别回归测试 |
 | [scripts/](scripts/) | Windows 构建、PyInstaller 配置和离线重放 |
 | [docs/](docs/) | 界面截图、识别说明、物品尺寸和素材来源 |
 | `release/` | 本地构建生成的 EXE，不提交到 Git。正式版由 GitHub Releases 分发 |

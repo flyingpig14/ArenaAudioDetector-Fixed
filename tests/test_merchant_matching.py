@@ -1,4 +1,4 @@
-"""Offline public-clip coverage and held-out sound-group checks.
+"""Offline red recognition and non-red sound classification.
 
 These tests use public website assets and synthetic disturbances, not recorded
 live game sessions. They verify coverage of known references and timing cases.
@@ -13,6 +13,7 @@ BASE = Path(__file__).resolve().parents[1]
 SOURCE = BASE / "arena_audio_detector"
 from arena_audio_detector.audio_io import load_wav
 from arena_audio_detector.merchant_matcher import MerchantMatcher
+from arena_audio_detector.merchant_odds import NON_RED_SOUNDS
 
 
 class MerchantMatchingTests(unittest.TestCase):
@@ -20,7 +21,9 @@ class MerchantMatchingTests(unittest.TestCase):
     def setUpClass(cls):
         cls.bank = SOURCE / 'merchant_templates'
         cls.matcher = MerchantMatcher(cls.bank)
-        cls.references = json.loads((cls.bank / 'manifest.json').read_text(encoding='utf-8'))['templates']
+        rows = json.loads((cls.bank / 'manifest.json').read_text(encoding='utf-8'))['templates']
+        cls.references = [r for r in rows if r['group'] not in NON_RED_SOUNDS]
+        cls.non_red = [r for r in rows if r['group'] in NON_RED_SOUNDS]
 
     def load(self, reference):
         return load_wav(str(self.bank / reference['file']), target_sr=48000)[0]
@@ -67,20 +70,15 @@ class MerchantMatchingTests(unittest.TestCase):
                     self.assertIn(reference['group'], detected)
                     self.assertEqual(set(detected), {reference['group']})
 
-    def test_other_fifty_six_public_actions_are_rejected(self):
-        directory = BASE / 'tests' / 'negative_audio'
-        if not (directory / 'manifest.json').exists():
-            self.skipTest('Downloaded negative-control corpus is not included in the application')
-        rows = json.loads((directory / 'manifest.json').read_text())
-        positive_groups = {item['group'] for item in self.references}
-        negatives = [r for r in rows if r['group'] not in positive_groups]
-        self.assertEqual(len(negatives), 56)
-        for row in negatives:
-            y, sr = load_wav(str(directory / row['file']), target_sr=48000)
+    def test_non_red_references_are_rejected_by_primary_and_match_secondary(self):
+        secondary = MerchantMatcher(self.bank, non_red=True)
+        for row in self.non_red:
+            y = self.load(row)
             signal = np.zeros(96000)
             signal[5927:5927 + len(y)] = y
             with self.subTest(reference=row['file']):
-                self.assertIsNone(self.matcher.match(signal, sr), self.matcher.last_diagnostic)
+                self.assertIsNone(self.matcher.match(signal, 48000), self.matcher.last_diagnostic)
+                self.assertEqual(secondary.match(signal, 48000)['sound_id'], row['group'])
 
     def test_silence_invalid_noise_and_tiny_fragments_rejected(self):
         rng = np.random.default_rng(125)
@@ -88,8 +86,10 @@ class MerchantMatchingTests(unittest.TestCase):
                    np.ones(96000) * np.inf, np.zeros(32),
                    rng.standard_normal(96000) * .02,
                    np.sin(np.arange(96000) * 2 * np.pi * 1000 / 48000) * .2]
+        secondary = MerchantMatcher(self.bank, non_red=True)
         for audio in invalid:
             self.assertIsNone(self.matcher.match(audio, 48000))
+            self.assertIsNone(secondary.match(audio, 48000))
         for reference in self.references:
             y = self.load(reference)
             strongest = int(np.argmax(np.abs(y)))

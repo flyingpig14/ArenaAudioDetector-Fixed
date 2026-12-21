@@ -50,6 +50,23 @@ class StreamingTests(unittest.TestCase):
             messages.append(events.get_nowait())
         return matcher.calls, messages
 
+    def test_non_red_does_not_cut_off_red_sound_in_same_chunk(self):
+        from arena_audio_detector.audio_io import load_wav
+        from arena_audio_detector.merchant_matcher import MerchantMatcher
+        bank = Path(__file__).resolve().parents[1] / "arena_audio_detector" / "merchant_templates"
+        first = load_wav(str(bank / "01_pickup.wav"))[0]
+        second = load_wav(str(bank / "06_pickup.wav"))[0]
+        audio = np.pad(np.concatenate([first, second]), (0, 24000))
+        for red_only, expected in ((True, [1, 6]), (False, [6])):
+            stop = threading.Event()
+            events = queue.Queue()
+            capture = Capture([audio[i:i+12000] for i in range(0, len(audio), 12000)], stop)
+            capture.samplerate = 48000
+            run_match_loop(events, capture, MerchantMatcher(bank), stop,
+                           non_red_matcher=MerchantMatcher(bank, non_red=True),
+                           red_only=lambda: red_only)
+            self.assertEqual([msg[2]["sound_id"] for msg in events.queue], expected)
+
     def test_quiet_sound_and_silent_tail_reach_matcher(self):
         calls, _ = self.run_stream([.0001, 0, 0])
         self.assertEqual([len(x) for x in calls], [250, 500, 750])

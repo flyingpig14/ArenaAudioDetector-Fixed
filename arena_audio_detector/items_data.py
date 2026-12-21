@@ -1,5 +1,7 @@
 """Map ABiBuilder sounds to candidate items, rarities and inventory dimensions."""
 
+from arena_audio_detector.merchant_odds import NON_RED_SOUNDS
+
 RED, GOLD, PURPLE, BLUE = "red", "gold", "purple", "blue"
 RARITIES = (RED, GOLD, PURPLE, BLUE)
 DEFAULT_RARITIES = (RED, GOLD, PURPLE)
@@ -283,9 +285,13 @@ def group_items_by_size(items):
 
 
 def entry_for_sound(sound_id):
+    if sound_id in NON_RED_SOUNDS:
+        return {"kind": "non_red"}
     return ITEM_MAP.get(sound_id)
 
 def visible_candidates(entry, rarities):
+    if entry["kind"] == "non_red":
+        return []
     if entry["kind"] == "single":
         candidates = [(entry["item"], entry["color"])]
     else:

@@ -94,6 +94,18 @@ def size_offers(rows, font_size):
     return max(panel.winfo_reqwidth() for _, _, _, panel in rows)
 
 
+def draw_non_red(body, app, percent):
+    for widget in body.winfo_children():
+        widget.destroy()
+    factor = percent / 100
+    body.configure(bg=app.theme["bg"], padx=round(16 * factor), pady=round(9 * factor))
+    label = tk.Label(body, text=app.tr("not_red"), bg=app.theme["bg"], fg=app.theme["fg"],
+                     font=("Microsoft YaHei UI", round(12 * factor), "bold"))
+    label.pack(expand=True)
+    body.update_idletasks()
+    return max(round(130 * factor), body.winfo_reqwidth()), body.winfo_reqheight()
+
+
 def draw_rows(body, app, candidates, percent, rarities):
     """Use identical row layout for the editor and the passive in-game window."""
     t = app.theme
@@ -184,10 +196,13 @@ class OverlayWindow:
         if self.result is None:
             return
         candidates = visible_candidates(self.result, self.options.rarities)
-        if not candidates:
+        if self.result["kind"] == "non_red" and self.options.rarities == ("red",):
+            width, height = draw_non_red(self.body, self.app, self.options.scale)
+        elif candidates:
+            width, height = draw_rows(self.body, self.app, candidates, self.options.scale, self.options.rarities)
+        else:
             self.show_wait()
             return
-        width, height = draw_rows(self.body, self.app, candidates, self.options.scale, self.options.rarities)
         place_window(self.win, self.options.position, width, height)
         self._apply_input_passthrough()
 
@@ -203,6 +218,8 @@ class OverlayWindow:
         self.hide()
 
     def show_result(self, entry):
+        if entry["kind"] == "non_red" and self.options.rarities != ("red",):
+            return
         if self._reset_job:
             self.win.after_cancel(self._reset_job)
         self.state = "result"

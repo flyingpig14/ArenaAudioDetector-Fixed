@@ -48,7 +48,7 @@
 
 ## 蓝色候选
 
-[行商目录](https://abibuilder.com/merchant)快照 1.0.0.151.10 含 28 件蓝色物品。当前识别器覆盖其中 10 件，它们与目标音效共用相同的 soundId。其余 18 件的声音不在模板库内。游戏机（Game Console）按行商目录的 Legendary 标注为金色。
+[行商目录](https://abibuilder.com/merchant)快照 1.0.0.151.10 含 28 件蓝色物品。候选列表展示其中 10 件，它们与目标音效共用相同的 soundId。其余 18 件的声音仅用于只勾红色时的无红提示。游戏机（Game Console）按行商目录的 Legendary 标注为金色。
 
 | 音效编号 | 物品 | 格数 |
 | --- | --- | --- |
