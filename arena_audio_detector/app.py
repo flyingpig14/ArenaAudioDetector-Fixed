@@ -7,6 +7,8 @@ import threading
 import tkinter as tk
 from tkinter import ttk
 
+from arena_audio_detector import __version__
+from arena_audio_detector.appearance import Appearance, BG, BLUE, FONT, INK, MUTED, OVERLAY
 from arena_audio_detector.app_paths import resource_path
 from arena_audio_detector.audio_capture import AudioCapture, list_sources
 from arena_audio_detector.audio_stream import run_match_loop
@@ -15,11 +17,8 @@ from arena_audio_detector.i18n import I18n
 from arena_audio_detector.items_data import entry_for_sound
 from arena_audio_detector.merchant_matcher import MerchantMatcher
 from arena_audio_detector.overlay import OverlayWindow
+from arena_audio_detector.overlay_editor import OverlayEditor
 from arena_audio_detector.settings_store import SettingsStore
-
-
-THEME = dict(bg="#151A22", bg2="#222B37", fg="#F1F5F9", muted="#A8B5C7",
-             red="#FF7979", gold="#FFCF70", purple="#C099FF", accent="#5EE0BA")
 
 
 def preferred_source(sources, saved):
@@ -38,9 +37,9 @@ class App:
         self.settings = SettingsStore()
         self.i18n = I18n()
         self.tr = self.i18n.t
-        self.theme = THEME
-        self.root.title(self.tr("title"))
-        self.root.configure(bg=THEME["bg"])
+        self.ui = Appearance(self.root)
+        self.theme = OVERLAY
+        self.root.title(f"{self.tr('title')}  v{__version__}")
         from arena_audio_detector.license_dialog import LicenseDialog
         dialog = LicenseDialog(self)
         self.root.wait_window(dialog.win)
@@ -55,7 +54,8 @@ class App:
         self.capture = self.worker = self.session = None
         self.selected_source = None
         self.is_listening = False
-        self.overlay = OverlayWindow(self)
+        self.overlay = OverlayWindow(self, self.settings.get("overlay"))
+        self.editor = None
         self._build_controls()
         self.refresh_sources()
         self.hotkey = ListenHotkey(self.ui_q)
@@ -68,47 +68,78 @@ class App:
         self.root.mainloop()
 
     def _build_controls(self):
-        t = self.theme
-        font = ("Microsoft YaHei UI", 10)
-        style = ttk.Style(self.root)
-        style.theme_use("clam")
-        style.configure("TCombobox", padding=7, arrowsize=14, foreground=t["fg"],
-                        background=t["bg2"], arrowcolor=t["muted"], bordercolor="#3B4758",
-                        lightcolor=t["bg2"], darkcolor=t["bg2"])
-        style.map("TCombobox", fieldbackground=[("readonly", t["bg2"])],
-                  selectbackground=[("readonly", t["bg2"])],
-                  selectforeground=[("readonly", t["fg"])])
-        body = tk.Frame(self.root, bg=t["bg"], padx=20, pady=16)
+        ui = self.ui
+        px = ui.px
+        body = tk.Frame(self.root, bg=BG, padx=px(22), pady=px(18))
         body.pack(fill="both", expand=True)
         body.columnconfigure(0, weight=1)
-        tk.Label(body, text=self.tr("source"), font=(*font, "bold"),
-                 bg=t["bg"], fg=t["fg"]).grid(row=0, column=0, sticky="w")
-        self.status = tk.Label(body, font=font, bg=t["bg"])
-        self.status.grid(row=0, column=0, columnspan=2, sticky="e")
-        self.source_combo = ttk.Combobox(body, state="readonly", font=font, width=42)
-        self.source_combo.grid(row=1, column=0, sticky="ew", pady=(10, 0))
+
+        header = tk.Frame(body, bg=BG)
+        header.grid(row=0, column=0, columnspan=2, sticky="ew")
+        tk.Label(header, image=ui.icon("wave", 32), bg=BG).pack(side="left")
+        tk.Label(header, text=self.tr("source"), font=(FONT[0], 13, "bold"),
+                 bg=BG, fg=INK).pack(side="left", padx=px(9))
+        self.status = ttk.Label(header, style="Idle.TLabel", compound="left")
+        self.status.pack(side="right")
+        self.dots = {state: ui.icon("dot", 11, color) for state, color in
+                     (("Live", "#07A574"), ("Idle", "#8292AC"), ("Error", "#CE405A"))}
+
+        self.source_combo = ttk.Combobox(body, state="readonly", style="Source.TCombobox",
+                                         font=FONT, width=40, cursor="hand2")
+        self.source_combo.grid(row=1, column=0, sticky="nsew", pady=(px(17), 0))
         self.source_combo.bind("<<ComboboxSelected>>", self.on_source_selected)
-        button = dict(font=font, relief="flat", bd=0, padx=16, pady=7,
-                      cursor="hand2", highlightthickness=0)
-        tk.Button(body, text=self.tr("refresh"), command=self.refresh_sources,
-                  bg=t["bg2"], fg=t["fg"], activebackground="#334155",
-                  activeforeground=t["fg"], **button).grid(row=1, column=1, sticky="ns",
-                                                           padx=(10, 0), pady=(10, 0))
-        self.level = tk.Canvas(body, bg="#303B4B", height=3, width=1, highlightthickness=0)
-        self.level.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 16))
-        self.bar = self.level.create_rectangle(0, 0, 0, 3, fill=t["accent"], outline="")
-        self.shortcut = tk.Button(body, text=format_shortcut(self.shortcut_value), bg=t["bg2"],
-                                  fg=t["fg"], activebackground="#334155", activeforeground=t["fg"],
-                                  command=self.edit_shortcut, **button)
-        self.shortcut.grid(row=3, column=0, sticky="w")
+        ttk.Button(body, text="  " + self.tr("refresh"), command=self.refresh_sources,
+                   image=ui.icon("refresh", 17, MUTED), compound="left", cursor="hand2",
+                   style="Secondary.TButton").grid(row=1, column=1, sticky="ns",
+                                                  padx=(px(10), 0), pady=(px(17), 0))
+        self.level = tk.Canvas(body, bg=BG, height=px(8), width=1, highlightthickness=0)
+        self.level.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(px(13), px(19)))
+        self.segments = []
+        self.level.bind("<Configure>", self._layout_meter)
+
+        actions = tk.Frame(body, bg=BG)
+        actions.grid(row=3, column=0, columnspan=2, sticky="ew")
+        self.icons = {name: ui.icon(name, 17) for name in ("play", "stop")}
+        self.btn_toggle = ttk.Button(actions, command=self.toggle_listening, compound="left",
+                                     cursor="hand2", style="Primary.TButton", width=13)
+        self.btn_toggle.pack(side="right")
+        self.shortcut = ttk.Button(actions, text=format_shortcut(self.shortcut_value),
+                                   image=ui.icon("keyboard", 20, MUTED), compound="left",
+                                   command=self.edit_shortcut, style="Secondary.TButton",
+                                   cursor="hand2")
+        self.shortcut.pack(side="left", padx=(0, px(10)))
+        ttk.Button(actions, text=self.tr("overlay_settings"), style="Secondary.TButton",
+                   command=self.edit_overlay, cursor="hand2").pack(side="left")
         self.shortcut.bind("<KeyPress>", self.record_shortcut)
         self.shortcut.bind("<FocusOut>", self.cancel_recording)
-        self.btn_toggle = tk.Button(body, command=self.toggle_listening, activebackground="#85E7CB",
-                                    activeforeground=t["bg"], **button)
-        self.btn_toggle.grid(row=3, column=0, columnspan=2, sticky="e")
         self.root.update_idletasks()
         self.root.minsize(self.root.winfo_reqwidth(), self.root.winfo_reqheight())
         self.root.resizable(True, False)
+
+    def _layout_meter(self, event):
+        self.level.delete("all")
+        count = max(1, event.width // self.ui.px(8))
+        step = event.width / count
+        self.segments = [self.level.create_rectangle(
+            round(i*step), 0, round((i+1)*step)-2, event.height,
+            fill="#DCE4F1", outline="") for i in range(count)]
+        self.lit = 0
+
+    def _draw_level(self, level):
+        if not self.segments:
+            return
+        count = round(len(self.segments) * min(1, level * 10))
+        for i in range(min(count, self.lit), max(count, self.lit)):
+            self.level.itemconfigure(self.segments[i], fill=BLUE if i < count else "#DCE4F1")
+        self.lit = count
+
+    def edit_overlay(self):
+        if self.editor is None:
+            self.overlay.hide()
+            self.editor = OverlayEditor(self)
+        else:
+            self.editor.win.lift()
+            self.editor.win.focus_set()
 
     def edit_shortcut(self):
         if self.recording:
@@ -116,14 +147,14 @@ class App:
             return
         self.recording = True
         self.shortcut.focus_set()
-        self.shortcut.configure(text=self.tr("record"), fg=THEME["accent"])
+        self.shortcut.configure(text=self.tr("record"), style="Recording.Secondary.TButton")
 
     def cancel_recording(self, event=None):
         self.recording = False
         text = format_shortcut(self.shortcut_value)
         if not self.shortcut_active:
-            text = self.tr("hk_failed")
-        self.shortcut.configure(text=text, fg=THEME["fg"] if self.shortcut_active else THEME["gold"])
+            text = self.tr("hk_failed", shortcut=text)
+        self.shortcut.configure(text=text, style="Secondary.TButton" if self.shortcut_active else "Warning.Secondary.TButton")
 
     def record_shortcut(self, event):
         if not self.recording:
@@ -144,10 +175,12 @@ class App:
         if active and active != self.shortcut_value:
             self.shortcut_value = active
             self.settings.update(shortcut=active)
+        if self.recording:
+            return
         self.cancel_recording()
         if requested != active and active:
             self.shortcut.configure(text=self.tr("conflict", shortcut=format_shortcut(active)),
-                                    fg=THEME["gold"])
+                                    style="Warning.Secondary.TButton")
 
     def refresh_sources(self):
         restart = self.is_listening
@@ -185,15 +218,12 @@ class App:
 
     def _show_state(self, key):
         self.state = key
-        t = self.theme
-        color = t["red"] if key in ("failed", "match_error") else (
-            t["accent"] if key == "listening" else t["muted"])
-        self.status.configure(text="●  " + self.tr(key), fg=color)
-        enabled = self.selected_source is not None
-        self.btn_toggle.configure(text=self.tr("stop" if self.is_listening else "start"),
-                                  state="normal" if enabled else "disabled",
-                                  bg=t["accent"] if enabled else t["bg2"], fg=t["bg"],
-                                  disabledforeground=t["muted"])
+        state = "Error" if key in ("failed", "match_error") else (
+            "Live" if key == "listening" else "Idle")
+        self.status.configure(text=" " + self.tr(key), style=state + ".TLabel", image=self.dots[state])
+        self.btn_toggle.configure(text="  " + self.tr("stop" if self.is_listening else "start"),
+                                  image=self.icons["stop" if self.is_listening else "play"],
+                                  state="normal" if self.selected_source else "disabled")
 
     def toggle_listening(self):
         if self.is_listening:
@@ -252,7 +282,7 @@ class App:
                 # A device change invalidates all queued events from the old session.
                 if event[0] == "result":
                     entry = entry_for_sound(event[2]["sound_id"])
-                    if entry:
+                    if entry and self.editor is None:
                         self.overlay.show_result(entry)
                 elif event[0] in ("capture_failed", "match_error"):
                     self.stop_listening("failed" if event[0] == "capture_failed" else "match_error")
@@ -261,7 +291,7 @@ class App:
             if state != self.state and state in ("starting", "listening", "reconnecting"):
                 self._show_state(state)
         level = self.capture.last_rms if self.capture else 0
-        self.level.coords(self.bar, 0, 0, int(self.level.winfo_width() * min(1, level * 10)), 3)
+        self._draw_level(level)
         self.root.after(60, self.poll)
 
     def on_close(self):

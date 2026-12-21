@@ -1,16 +1,8 @@
-# -*- coding: utf-8 -*-
-"""
-items_data.py —— 物品逻辑树（与界面语言无关）
-================================================================
-以 ABiBuilder 音效编号为键，描述命中后应显示的结构：
-  single : 单个候选结果
-  group  : 共用音效的候选列表，items 为 (物品key, 颜色)
-颜色 color ∈ {"red","gold","purple"}（红 / 金 / 紫）。
-物品的多语言名称由 i18n.ITEMS 提供；本文件负责结构、颜色及已核对的占格。
-该数据用于识别浮窗、主页面“大金清单”表格。
-"""
+"""Map ABiBuilder sounds to candidate items, rarities and inventory dimensions."""
 
-RED, GOLD, PURPLE = "red", "gold", "purple"
+RED, GOLD, PURPLE, BLUE = "red", "gold", "purple", "blue"
+RARITIES = (RED, GOLD, PURPLE, BLUE)
+DEFAULT_RARITIES = (RED, GOLD, PURPLE)
 
 ITEM_MAP = {
     32: {"kind": "single", "item": "teapot", "color": RED},
@@ -18,17 +10,22 @@ ITEM_MAP = {
         ("vase", RED),
         ("northern_stars_drink", RED),
     ]},
-    33: {"kind": "single", "item": "necklace", "color": RED},
+    33: {"kind": "group", "items": [("necklace", RED), ("star_of_kamona", RED)]},
     28: {"kind": "single", "item": "lion", "color": RED},
 
     10: {"kind": "group", "items": [
-        ("classified_docs", RED),
         ("thermal_module", RED),
         ("target_locator", RED),
         ("antenna", GOLD),
         ("artillery_scope", GOLD),
         ("oscilloscope", PURPLE),
-        ("game_console", PURPLE),
+        ("game_console", GOLD),
+        ("floppy_drive", BLUE),
+        ("vga_cable", BLUE),
+        ("wave_filter", BLUE),
+        ("receiver", BLUE),
+        ("signal_jammer", BLUE),
+        ("dvd", BLUE),
     ]},
 
     18: {"kind": "group", "items": [
@@ -36,7 +33,6 @@ ITEM_MAP = {
         ("hemera_menu", RED),
         ("lens_array", RED),
         ("capsule_tv", RED),
-        ("chaos_matter", RED),
         ("armillary", RED),
         ("quantum2000", RED),
         ("lyre", RED),
@@ -47,12 +43,17 @@ ITEM_MAP = {
         ("drill", PURPLE),
         ("tool_kit", PURPLE),
         ("artillery_shell", PURPLE),
+        ("gold_block", GOLD),
+        ("satellite_model", GOLD),
+        ("raw_diamond", GOLD),
         ("hydraulic_wrench", GOLD),
+        ("pipe_wrench", BLUE),
+        ("silver_badge", BLUE),
+        ("spur", BLUE),
     ]},
 
     6: {"kind": "group", "items": [
         ("destiny_tablet", RED),
-        ("utopia", RED),
         ("steel_pipe", PURPLE),
         ("car_battery", GOLD),
         ("titanium_plate", GOLD),
@@ -65,7 +66,6 @@ ITEM_MAP = {
         ("true_matrix", RED),
         ("birdcage", RED),
         ("dawn", RED),
-        ("robotic_arm", RED),
         ("civilization_record", RED),
         ("eeg", RED),
         ("phaethon_clock", RED),
@@ -83,9 +83,9 @@ ITEM_MAP = {
         ("feast_statue", RED),
         ("plaster_statue", PURPLE),
         ("cipher_x7l", GOLD),
+        ("military_canteen", BLUE),
     ]},
 
-    # Supplementary merchant sound 14. This is a result key, not a root WAV.
     14: {"kind": "group", "items": [
         ("double_neck_lute", RED),
         ("studio_monitor", GOLD),
@@ -104,8 +104,6 @@ ITEM_SIZE_REFERENCES = {
         "title": "ABI Builder: Field Merchant Guide & Items",
         "note": "SSR catalog v1.0.0.151.10, source snapshot 2026-09-22; soundId, rarity and size fields checked 2026-12-21. Merchant catalog is not the full game inventory.",
     },
-    "distruct_chaos": {"url":"https://distruct.info/en/arena_breakout/wiki/chaotic-matter","title":"Distruct Infinite: Chaotic Matter","note":"Size field 2x2; acquisition text can be outdated."},
-    "abi_db_robotic": {"url":"https://arenabreakout-infinite.com/items/quest-items/","title":"ABI Database: T-008 Robotic Arm","note":"Search-indexed item table: Size 1x3. Do not use the displayed price scale."},
     "distruct_detector": {"url":"https://distruct.info/en/arena_breakout/wiki/nonlinear-junction-detector","title":"Distruct Infinite: Non-linear Node Detector","note":"Size field and body both 3x1. Source rarity differs from upstream; only size adopted."},
     "beskor": {
         "url": "https://beskor.net/arenabreakout/items/miscellaneous/",
@@ -121,6 +119,16 @@ ITEM_SIZE_REFERENCES = {
 
 # Values are (columns, rows), retaining the orientation printed by the source.
 ITEM_SIZES = {
+    "dvd": (2, 1),
+    "signal_jammer": (1, 2),
+    "receiver": (1, 2),
+    "military_canteen": (2, 1),
+    "wave_filter": (1, 1),
+    "spur": (2, 1),
+    "silver_badge": (1, 1),
+    "pipe_wrench": (2, 1),
+    "vga_cable": (2, 1),
+    "floppy_drive": (2, 1),
     "northern_stars_drink": (2, 2),
     "amber_heart": (2, 3),
     "mrid_laptop": (2, 2),
@@ -130,10 +138,12 @@ ITEM_SIZES = {
     "double_neck_lute": (2, 3),
     "studio_monitor": (2, 2),
     "necklace": (2, 2),
+    "star_of_kamona": (2, 2),
+    "gold_block": (2, 1),
+    "satellite_model": (2, 1),
+    "raw_diamond": (1, 2),
     "hemera_menu": (2, 2),
     "lens_array": (1, 2),
-    "chaos_matter": (2, 2),
-    "robotic_arm": (1, 3),
     "wiesel_diary": (1, 2),
     "planet_child": (1, 2),
     "nonlinear_detector": (3, 1),
@@ -144,7 +154,6 @@ ITEM_SIZES = {
     "teapot": (2, 2),
     "vase": (2, 2),
     "lion": (3, 2),
-    "classified_docs": (2, 1),
     "thermal_module": (2, 1),
     "target_locator": (2, 2),
     "antenna": (2, 2),
@@ -163,7 +172,6 @@ ITEM_SIZES = {
     "artillery_shell": (1, 2),
     "hydraulic_wrench": (2, 1),
     "destiny_tablet": (3, 2),
-    "utopia": (3, 2),
     "steel_pipe": (1, 3),
     "car_battery": (3, 2),
     "titanium_plate": (2, 3),
@@ -182,6 +190,16 @@ ITEM_SIZES = {
 # Every filled value has a source plus that source's canonical item label, so
 # translations and abbreviated labels can be reviewed without guessing sizes.
 ITEM_SIZE_EVIDENCE = {
+    "dvd": ("abibuilder", "DVD; id 408140005; sound 10"),
+    "signal_jammer": ("abibuilder", "Signal Jammer; id 408120012; sound 10"),
+    "receiver": ("abibuilder", "Receiver; id 408120011; sound 10"),
+    "military_canteen": ("abibuilder", "Military Canteen; id 408120005; sound 36"),
+    "wave_filter": ("abibuilder", "Wave Filter; id 408100005; sound 10"),
+    "spur": ("abibuilder", "Spur; id 408080022; sound 18"),
+    "silver_badge": ("abibuilder", "Silver Badge; id 408080011; sound 18"),
+    "pipe_wrench": ("abibuilder", "Pipe Wrench; id 408050011; sound 18"),
+    "vga_cable": ("abibuilder", "VGA Display Cable; id 408030024; sound 10"),
+    "floppy_drive": ("abibuilder", "Floppy Drive; id 408030023; sound 10"),
     "northern_stars_drink": ("abibuilder", "Northern Stars Amber Drink; id 498060005; sound 30"),
     "amber_heart": ("abibuilder", "Amber Heart of Heaven; id 498080016; sound 18"),
     "mrid_laptop": ("abibuilder", "MRID Clamshell Laptop; id 498140005; sound 18"),
@@ -190,11 +208,13 @@ ITEM_SIZE_EVIDENCE = {
     "phaethon_clock": ("abibuilder", "Phaethon's Clock; id 498080002; sound 22"),
     "double_neck_lute": ("abibuilder", "Double-Neck Lute; id 498080025; sound 14"),
     "studio_monitor": ("abibuilder", "Studio Monitor; id 408030026; sound 14; rarity 5 (gold)"),
-    "necklace": ("abi_helper", "Gem Necklace / Star of Kamona Pendant (both 2x2)"),
+    "necklace": ("abibuilder", "Gem Necklace"),
+    "star_of_kamona": ("abibuilder", "Star of Kamona Pendant"),
+    "gold_block": ("abibuilder", "Gold Block"),
+    "satellite_model": ("abibuilder", "Sergey 1 Satellite Model"),
+    "raw_diamond": ("abibuilder", "Raw Diamond Ore"),
     "hemera_menu": ("abi_helper", "Hefra Egg"),
     "lens_array": ("abi_helper", "Skyhook Synchronized Array Mirror"),
-    "chaos_matter": ("distruct_chaos", "Chaotic Matter"),
-    "robotic_arm": ("abi_db_robotic", "T-008 Robotic Arm"),
     "wiesel_diary": ("abi_helper", "Voss' Journal"),
     "planet_child": ("abi_helper", "Space Boy Comic"),
     "nonlinear_detector": ("distruct_detector", "Non-linear Node Detector"),
@@ -205,7 +225,6 @@ ITEM_SIZE_EVIDENCE = {
     "teapot": ("beskor", "Antique Teapot"),
     "vase": ("beskor", "Vase"),
     "lion": ("beskor", "Gold Lion Statue"),
-    "classified_docs": ("beskor", "Secret Document"),
     "thermal_module": ("beskor", "TI Module"),
     "target_locator": ("beskor", "Target Positioning Module"),
     "antenna": ("beskor", "Antenna"),
@@ -224,7 +243,6 @@ ITEM_SIZE_EVIDENCE = {
     "artillery_shell": ("beskor", "Cannon Shell"),
     "hydraulic_wrench": ("beskor", "Hydraulic Wrench"),
     "destiny_tablet": ("abi_helper", '"Destiny" Gold Clay Tablet'),
-    "utopia": ("beskor", "Utopia Hazmat Case"),
     "steel_pipe": ("beskor", "Steel Pipe"),
     "car_battery": ("beskor", "Car Battery"),
     "titanium_plate": ("beskor", "Titanium Alloy Plate"),
@@ -266,3 +284,11 @@ def group_items_by_size(items):
 
 def entry_for_sound(sound_id):
     return ITEM_MAP.get(sound_id)
+
+def visible_candidates(entry, rarities):
+    if entry["kind"] == "single":
+        candidates = [(entry["item"], entry["color"])]
+    else:
+        candidates = entry["items"]
+    selected = (item for item in candidates if item[1] in rarities)
+    return [item for _, group in group_items_by_size(selected) for item in group]

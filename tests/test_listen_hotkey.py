@@ -47,6 +47,12 @@ class ListenHotkeyTests(unittest.TestCase):
         self.api.UnregisterHotKey.assert_called_once_with(None, HOT_ID)
         self.api.RegisterHotKey.assert_called_with(None, HOT_ID+1, 0x4000, 119)
 
+    @patch("arena_audio_detector.hotkey.RETRY_SECONDS", 0.05)
+    def test_startup_conflict_recovers_when_previous_instance_exits(self):
+        self.api.RegisterHotKey.side_effect = [False, False, True]
+        self.assertEqual(self.start(), ("hotkey", DEFAULT_SHORTCUT, None))
+        self.assertEqual(self.events.get(timeout=1), ("hotkey", DEFAULT_SHORTCUT, DEFAULT_SHORTCUT))
+
     def test_startup_conflict_can_be_repaired(self):
         self.api.RegisterHotKey.side_effect = [False, True]
         self.assertEqual(self.start(), ("hotkey", DEFAULT_SHORTCUT, None))

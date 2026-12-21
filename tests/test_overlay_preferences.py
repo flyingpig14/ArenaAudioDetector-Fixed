@@ -1,0 +1,96 @@
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+import tkinter as tk
+
+from arena_audio_detector.appearance import Appearance, OVERLAY
+from arena_audio_detector.i18n import I18n
+from arena_audio_detector.items_data import ITEM_MAP, visible_candidates
+from arena_audio_detector.overlay_editor import OverlayEditor
+from arena_audio_detector.settings_store import SettingsStore, OverlayOptions
+
+
+class CandidateFilterTests(unittest.TestCase):
+    def test_only_red_keeps_all_matching_red_candidates(self):
+        red = visible_candidates(ITEM_MAP[10], ("red",))
+        self.assertEqual(red, [("thermal_module", "red"),
+                               ("target_locator", "red")])
+        self.assertEqual(visible_candidates(ITEM_MAP[32], ("blue",)), [])
+
+    def test_four_slot_candidates_precede_six_slot_candidates_in_catalog_order(self):
+        red = visible_candidates(ITEM_MAP[22], ("red",))
+        self.assertEqual([key for key, _ in red], [
+            "peacock_feather", "true_matrix", "civilization_record", "eeg", "phaethon_clock",
+            "golden_mask", "aerospace_navigator", "birdcage", "dawn"])
+
+    def test_blue_items_are_opt_in(self):
+        for entry in ITEM_MAP.values():
+            self.assertFalse(any(color == "blue" for _, color in
+                                 visible_candidates(entry, OverlayOptions().rarities)))
+        blue = {key: len(visible_candidates(entry, ("blue",))) for key, entry in ITEM_MAP.items()}
+        self.assertEqual({k: n for k, n in blue.items() if n}, {10: 6, 18: 3, 36: 1})
+
+    def test_invalid_preferences_restore_usable_defaults(self):
+        self.assertEqual(OverlayOptions.load({"scale": 0, "position": [1], "rarities": []}),
+                         OverlayOptions())
+
+
+class EditorTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = tk.Tk()
+        self.addCleanup(root.destroy)
+        ui = Appearance(root)
+        lang = I18n("zh")
+        self.settings = SettingsStore(Path(temp.name) / "settings.json")
+        self.app = SimpleNamespace(root=root, ui=ui, i18n=lang, tr=lang.t, theme=OVERLAY,
+                                   settings=self.settings, overlay=SimpleNamespace(options=OverlayOptions(), result=None))
+        root.update()
+        self.editor = OverlayEditor(self.app)
+        root.update()
+
+    def test_empty_selection_blocks_save_and_cancel_discards_edits(self):
+        editor = self.editor
+        for var in editor.colors.values():
+            var.set(False)
+        editor.refresh()
+        self.assertTrue(editor.save_button.instate(["disabled"]))
+        editor.save()
+        self.assertTrue(editor.win.winfo_exists())
+        editor.red_only()
+        self.assertEqual(len(editor.rows.winfo_children()), 1)
+        editor.close()
+        self.assertFalse(editor.preview.winfo_exists())
+        self.assertEqual(self.app.overlay.options, OverlayOptions())
+
+    def test_only_red_shows_odds_and_mixed_selection_removes_them(self):
+        editor = self.editor
+        editor.red_only()
+        self.assertEqual(editor.rows.winfo_children()[0].winfo_children()[2].cget("text"),
+                         "普7/1%  普25/41%  稀25/0%  稀45/0%  罕47/50%")
+        editor.colors["gold"].set(True)
+        editor.refresh()
+        self.assertTrue(all(len(row.winfo_children()) == 2 for row in editor.rows.winfo_children()))
+
+    def test_drag_scale_filter_save_and_reopen(self):
+        editor = self.editor
+        editor.red_only()
+        editor.scale.set(120)
+        self.app.root.update()
+        editor.start_drag(SimpleNamespace(x_root=editor.preview.winfo_x()+4,
+                                          y_root=editor.preview.winfo_y()+8))
+        editor.drag(SimpleNamespace(x_root=54, y_root=88))
+        editor.save()
+        expected = OverlayOptions((50, 80), 120, ("red",))
+        self.assertEqual(self.app.overlay.options, expected)
+        self.assertEqual(SettingsStore(self.settings.path).get("overlay"), expected)
+        self.assertFalse(editor.preview.winfo_exists())
+        reopened = OverlayEditor(self.app)
+        self.app.root.update()
+        self.assertEqual(reopened.selection(), ("red",))
+        self.assertGreater(reopened.preview.winfo_width(), 432)
+        reopened.reset()
+        reopened.save()
+        self.assertEqual(self.app.overlay.options, OverlayOptions())

@@ -9,6 +9,10 @@ from PyInstaller.utils.hooks import collect_all
 ROOT = Path(SPECPATH).parent
 HERE = ROOT / "arena_audio_detector"
 version = run_path(str(HERE / "__init__.py"))["__version__"]
+icon = ROOT / "build" / "arena_audio.ico"
+icon.parent.mkdir(exist_ok=True)
+run_path(str(HERE / "appearance.py"))["artwork"]("wave", 256, "white").save(icon, sizes=[
+    (n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
 numeric_version = tuple(map(int, version.split("."))) + (0,)
 metadata = VSVersionInfo(
     ffi=FixedFileInfo(filevers=numeric_version, prodvers=numeric_version, fileType=1),
@@ -30,5 +34,5 @@ a = Analysis([str(HERE / "__main__.py")], pathex=[str(ROOT)],
              excludes=["librosa", "matplotlib", "PyQt5", "PySide2"], noarchive=False)
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, a.binaries, a.datas, [],
-          name=f"ArenaAudioDetector_v{version}_windows_x64", version=metadata, debug=False, strip=False, upx=False,
+          name=f"ArenaAudioDetector_v{version}_windows_x64", version=metadata, icon=str(icon), debug=False, strip=False, upx=False,
           console=False, disable_windowed_traceback=False)

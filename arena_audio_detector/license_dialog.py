@@ -1,9 +1,11 @@
 """Show a short notice before activating the hotkey or opening an audio device."""
 from pathlib import Path
 import tkinter as tk
+from tkinter import ttk
 from tkinter.scrolledtext import ScrolledText
 
 from arena_audio_detector import __version__
+from arena_audio_detector.appearance import BG, BLUE, BORDER, FONT, INK, MUTED
 from arena_audio_detector.app_paths import resource_path
 
 
@@ -12,38 +14,36 @@ class LicenseDialog:
         self.app = app
         self.accepted = False
         self.first = not app.settings.get("license_agreed")
-        t = app.theme
-        self.win = tk.Toplevel(app.root, bg=t["bg"])
+        px = app.ui.px
+        self.win = tk.Toplevel(app.root, bg=BG)
         self.win.withdraw()
         self.win.title(f"{app.tr('title')}  v{__version__}")
         self.win.resizable(False, False)
         self.win.bind("<Escape>", lambda event: self.win.destroy())
-        font = ("Microsoft YaHei UI", 10)
-        body = tk.Frame(self.win, bg=t["bg"], padx=24, pady=20)
+        body = tk.Frame(self.win, bg=BG, padx=px(24), pady=px(20))
         body.pack(fill="both", expand=True)
-        tk.Label(body, text=app.tr("notice_title"), fg=t["fg"], bg=t["bg"],
-                 font=("Microsoft YaHei UI", 14, "bold")).pack(anchor="w")
+        tk.Label(body, text="  " + app.tr("notice_title"), image=app.ui.icon("info", 34, BLUE),
+                 compound="left", fg=INK, bg=BG, font=(FONT[0], 14, "bold")).pack(anchor="w")
         for key in ("purpose", "risk", "deletion"):
-            tk.Label(body, text=app.tr(key), font=font, justify="left", wraplength=420,
-                     fg=t["muted"] if key == "deletion" else t["fg"],
-                     bg=t["bg"]).pack(anchor="w", pady=(10, 0))
+            tk.Label(body, text=app.tr(key), font=FONT, justify="left", wraplength=px(420),
+                     fg=MUTED if key == "deletion" else INK,
+                     bg=BG).pack(anchor="w", pady=(px(10), 0))
         if self.first:
             self.agreed = tk.BooleanVar(value=False)
             tk.Checkbutton(body, text=app.tr("license_check"), variable=self.agreed,
-                           font=font, bg=t["bg"], fg=t["fg"], activebackground=t["bg"],
-                           activeforeground=t["fg"], selectcolor=t["bg2"],
-                           command=self._toggle).pack(anchor="w", pady=(14, 0))
-        actions = tk.Frame(body, bg=t["bg"])
-        actions.pack(fill="x", pady=(18, 0))
-        style = dict(font=font, padx=12, pady=6, relief="flat", bd=0,
-                     highlightthickness=0, cursor="hand2")
-        tk.Button(actions, text=app.tr("terms"), command=self._terms,
-                  bg=t["bg"], fg=t["muted"], **style).pack(side="left")
-        self.proceed = tk.Button(actions, text=app.tr("license_accept" if self.first else "continue"),
-                                 command=self._accept, fg=t["bg"], **style)
+                           font=FONT, bg=BG, fg=INK, activebackground=BG,
+                           activeforeground=BLUE, selectcolor="white", cursor="hand2",
+                           highlightthickness=0, command=self._toggle).pack(anchor="w", pady=(px(14), 0))
+        tk.Frame(body, bg=BORDER, height=1).pack(fill="x", pady=px(16))
+        actions = tk.Frame(body, bg=BG)
+        actions.pack(fill="x")
+        ttk.Button(actions, text=app.tr("terms"), command=self._terms,
+                   style="Link.TButton", cursor="hand2").pack(side="left")
+        self.proceed = ttk.Button(actions, text=app.tr("license_accept" if self.first else "continue"),
+                                  command=self._accept, style="Primary.TButton", cursor="hand2")
         self.proceed.pack(side="right")
-        tk.Button(actions, text=app.tr("exit"), command=self.win.destroy, bg=t["bg2"],
-                  fg=t["fg"], **style).pack(side="right", padx=10)
+        ttk.Button(actions, text=app.tr("exit"), command=self.win.destroy,
+                   style="Secondary.TButton", cursor="hand2").pack(side="right", padx=px(10))
         self._toggle()
         self.win.update_idletasks()
         x = max(0, (self.win.winfo_screenwidth() - self.win.winfo_reqwidth()) // 2)
@@ -57,15 +57,28 @@ class LicenseDialog:
         dialog.transient(self.win)
         dialog.title(self.app.tr("license_title"))
         text = ScrolledText(dialog, wrap="word", width=78, height=26, padx=16, pady=12,
-                            bg=self.app.theme["bg"], fg=self.app.theme["fg"])
+                            font=FONT, bg=BG, fg=INK, relief="flat")
         text.pack(fill="both", expand=True)
-        text.insert("end", self.app.tr("edition_notice"))
+        text.tag_configure("title", font=(FONT[0], 13, "bold"), spacing3=4)
+        text.tag_configure("section", font=(*FONT, "bold"), foreground=BLUE, spacing1=6, spacing3=4)
+        text.tag_configure("body", spacing2=3, spacing3=5)
+        text.tag_configure("chinese", wrap="char")
         for name in ("EULA.md", "LICENSE"):
             try:
                 content = Path(resource_path(name)).read_text(encoding="utf-8")
             except OSError:
                 content = self.app.tr("license_missing")
-            text.insert("end", "\n\n" + content)
+            if name == "LICENSE":
+                text.insert("end", "\n\n" + content)
+                continue
+            for line in content.splitlines():
+                if not line.strip() or line == "---":
+                    continue
+                if line.startswith("#"):
+                    tags = ("section" if line.startswith("## ") else "title",)
+                else:
+                    tags = ("body", "chinese") if not line.isascii() else ("body",)
+                text.insert("end", line.lstrip("# ").replace("**", "") + "\n", tags)
         text.configure(state="disabled")
         dialog.bind("<Escape>", lambda event: dialog.destroy())
         dialog.grab_set()
@@ -74,9 +87,7 @@ class LicenseDialog:
 
     def _toggle(self):
         enabled = not self.first or self.agreed.get()
-        self.proceed.configure(state="normal" if enabled else "disabled",
-                               bg=self.app.theme["accent" if enabled else "bg2"],
-                               disabledforeground=self.app.theme["muted"])
+        self.proceed.configure(state="normal" if enabled else "disabled")
 
     def _accept(self):
         if self.first:

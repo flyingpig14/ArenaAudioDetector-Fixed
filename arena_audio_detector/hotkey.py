@@ -3,7 +3,9 @@ import ctypes
 from ctypes import wintypes
 import queue
 import threading
+import time
 
+RETRY_SECONDS = 2.0
 MOD_NOREPEAT = 0x4000
 WM_HOTKEY = 0x0312
 PM_REMOVE = 1
@@ -43,6 +45,7 @@ class ListenHotkey:
         self.thread = threading.Thread(target=self._run, daemon=True)
 
     def start(self, shortcut):
+        self.saved_shortcut = shortcut
         self.changes.put(shortcut)
         self.thread.start()
 
@@ -50,6 +53,7 @@ class ListenHotkey:
         user32 = ctypes.windll.user32
         active_id = None
         current = None
+        retry_at = None
         message = wintypes.MSG()
         try:
             while not self.stopped.is_set():
@@ -57,6 +61,9 @@ class ListenHotkey:
                     shortcut = self.changes.get_nowait()
                 except queue.Empty:
                     shortcut = None
+                retrying = shortcut is None and retry_at is not None and time.monotonic() >= retry_at
+                if retrying:
+                    shortcut = self.saved_shortcut
                 if shortcut is not None:
                     if shortcut != current:
                         # Claim the new key first so a conflict never drops the working key.
@@ -66,7 +73,10 @@ class ListenHotkey:
                             if active_id is not None:
                                 user32.UnregisterHotKey(None, active_id)
                             active_id, current = new_id, shortcut
-                    self.events.put(("hotkey", shortcut, current))
+                    # Only retry the saved key while no shortcut is registered.
+                    retry_at = time.monotonic() + RETRY_SECONDS if current is None else None
+                    if not retrying or current is not None:
+                        self.events.put(("hotkey", shortcut, current))
                 if user32.PeekMessageW(ctypes.byref(message), None, WM_HOTKEY, WM_HOTKEY, PM_REMOVE):
                     if message.wParam == active_id:
                         self.events.put(("toggle",))

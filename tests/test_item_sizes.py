@@ -16,7 +16,7 @@ class ItemSizeTests(unittest.TestCase):
         for entry in ITEM_MAP.values():
             keys.update([entry["item"]] if entry["kind"] == "single"
                         else [key for key, _ in entry["items"]])
-        self.assertEqual(len(keys), 56, "Original candidates plus seven red items and Studio Monitor")
+        self.assertEqual(len(keys), 66)
         self.assertEqual(keys, set(ITEM_SIZES))
         self.assertEqual(keys, set(ITEM_SIZE_EVIDENCE))
         self.assertFalse(keys & set(ITEM_SIZE_UNKNOWN_REASONS))
@@ -28,15 +28,15 @@ class ItemSizeTests(unittest.TestCase):
             self.assertTrue(ITEM_SIZE_REFERENCES[source]["url"].startswith("https://"))
             self.assertTrue(label)
 
-    def test_second_audio_group_is_split_into_two_three_four_slots(self):
+    def test_electronic_items_group_by_occupied_slots(self):
         entry = entry_for_sound(10)
         groups = group_items_by_size(entry["items"])
-        self.assertEqual([slots for slots, _ in groups], [2, 3, 4])
-        self.assertEqual([key for key, _ in groups[0][1]],
-                         ["classified_docs", "thermal_module", "oscilloscope",
-                          "game_console"])
-        self.assertEqual([key for key, _ in groups[1][1]], ["artillery_scope"])
-        self.assertEqual([key for key, _ in groups[2][1]],
+        self.assertEqual([slots for slots, _ in groups], [1, 2, 3, 4])
+        self.assertEqual([key for key, _ in groups[1][1]],
+                         ["thermal_module", "oscilloscope",
+                          "game_console", "floppy_drive", "vga_cable", "receiver", "signal_jammer", "dvd"])
+        self.assertEqual([key for key, _ in groups[2][1]], ["artillery_scope"])
+        self.assertEqual([key for key, _ in groups[3][1]],
                          ["target_locator", "antenna"])
 
     def test_grouping_never_drops_candidates_or_changes_colors(self):
@@ -60,7 +60,7 @@ class ItemSizeTests(unittest.TestCase):
     def test_newly_verified_sizes_include_three_slot_items(self):
         expected = {
             "necklace": 4, "hemera_menu": 4, "lens_array": 2,
-            "chaos_matter": 4, "robotic_arm": 3, "wiesel_diary": 2,
+            "wiesel_diary": 2,
             "planet_child": 2, "nonlinear_detector": 3, "white_snake": 4,
             "photoelectric_model": 4, "feast_statue": 6, "cipher_x7l": 4,
         }
@@ -69,8 +69,7 @@ class ItemSizeTests(unittest.TestCase):
                 self.assertEqual(item_slots(key), slots)
         group5 = group_items_by_size(entry_for_sound(22)["items"])
         three_slot_items = dict(group5)[3]
-        self.assertEqual(three_slot_items, [("robotic_arm", "red"),
-                                            ("nonlinear_detector", "purple")])
+        self.assertEqual(three_slot_items, [("nonlinear_detector", "purple")])
 
     def test_merchant_additions_keep_original_candidates_and_source_sizes(self):
         # ABI Builder v1.0.0.151.10 sound/rarity/size fields, retrieved 2026-12-21.
@@ -94,8 +93,9 @@ class ItemSizeTests(unittest.TestCase):
                     for lang in ("zh", "en", "ja", "ru"):
                         self.assertNotEqual(I18n(lang).item(key), key)
         self.assertEqual(entry_for_sound(30)["items"][0], ("vase", "red"))
-        self.assertIn(("chaos_matter", "red"), entry_for_sound(18)["items"])
-        self.assertIn(("robotic_arm", "red"), entry_for_sound(22)["items"])
+        for sound, removed in ((10, "classified_docs"), (18, "chaos_matter"),
+                               (6, "utopia"), (22, "robotic_arm")):
+            self.assertNotIn((removed, "red"), entry_for_sound(sound)["items"])
 
     def test_future_items_remain_unknown_without_dropping_candidates(self):
         self.assertEqual(item_slots("necklace"), 4)

@@ -13,6 +13,8 @@ from types import SimpleNamespace
 import unittest
 
 from arena_audio_detector import overlay
+from arena_audio_detector.settings_store import OverlayOptions
+from arena_audio_detector.items_data import RARITIES
 from arena_audio_detector.i18n import I18n, LANGS
 from arena_audio_detector.items_data import ITEM_MAP, item_slots
 
@@ -26,13 +28,13 @@ class OverlayBehaviorTests(unittest.TestCase):
         self.root.geometry("480x360+40+40")
         tk.Label(self.root, text="Checking passive overlay; closes automatically.").pack()
         self.root.update()
-        theme = dict(bg="#ffffff", bg2="#eeeeee", fg="#222222", fg_dim="#555555",
+        theme = dict(blue="#0099ff", alternate="#fafafa", bg="#ffffff", bg2="#eeeeee", fg="#222222", fg_dim="#555555",
                      gold="#998800", red="#cc0000", purple="#aa44cc",
                      border="#cccccc")
         i18n = I18n("en")
         self.app = SimpleNamespace(root=self.root, theme=theme,
                                    tr=i18n.t, i18n=i18n)
-        self.overlay = overlay.OverlayWindow(self.app)
+        self.overlay = overlay.OverlayWindow(self.app, OverlayOptions(rarities=RARITIES))
         self.user32 = ctypes.WinDLL("user32", use_last_error=True)
         self.user32.GetForegroundWindow.restype = wt.HWND
         self.user32.GetAncestor.argtypes = [wt.HWND, wt.UINT]
@@ -82,21 +84,30 @@ class OverlayBehaviorTests(unittest.TestCase):
         self.assertEqual(self.user32.GetForegroundWindow(), before,
                          "Showing a result must preserve the previous foreground window")
 
-    def labels(self):
+    def rows(self):
         return self.overlay.body.winfo_children()
+
+    def candidates(self):
+        for row in self.rows():
+            size, name = row.winfo_children()
+            yield name, size
+
+    def candidate_text(self):
+        return [(name.cget("text"), size.cget("text")) for name, size in self.candidates()]
 
     def assert_candidate_rows(self, entry):
         candidates = ([(entry["item"], entry.get("color", "red"))]
                       if entry["kind"] == "single" else entry["items"])
-        labels = self.labels()
+        candidates = sorted(candidates, key=lambda item: item_slots(item[0]) or float("inf"))
+        labels = list(self.candidates())
         self.assertEqual(len(labels), len(candidates),
                          "Every candidate needs its own row; no group-only summary")
-        for label, (key, color) in zip(labels, candidates):
+        for (label, badge), (key, color) in zip(labels, candidates):
             slots = item_slots(key)
             size = self.app.tr("ov_slots_compact",
                                sizes=str(slots) if slots is not None else "?")
-            self.assertEqual(label.cget("text"),
-                             self.app.i18n.item(key) + " · " + size,
+            self.assertEqual((label.cget("text"), badge.cget("text")),
+                             (self.app.i18n.item(key), size),
                              "Each candidate must retain its own slot count")
             self.assertEqual(label.cget("fg"), self.app.theme[color],
                              "Each candidate must retain its rarity color")
@@ -106,7 +117,9 @@ class OverlayBehaviorTests(unittest.TestCase):
         win = self.overlay.win
         left, top = win.winfo_rootx(), win.winfo_rooty()
         right, bottom = left + win.winfo_width(), top + win.winfo_height()
-        for label in self.labels():
+        for name, badge in self.candidates():
+            self.assertLessEqual(name.winfo_rootx() + name.winfo_width(), badge.winfo_rootx())
+        for label in (widget for pair in self.candidates() for widget in pair):
             self.assertTrue(label.winfo_ismapped(), "Candidate row is hidden")
             self.assertGreaterEqual(label.winfo_rootx(), left)
             self.assertGreaterEqual(label.winfo_rooty(), top)
@@ -123,30 +136,30 @@ class OverlayBehaviorTests(unittest.TestCase):
         self.overlay.show()
         self.assertFalse(self.user32.IsWindowVisible(self.hwnd()))
         self.show_sample()
-        self.assertEqual([row.cget("text") for row in self.labels()],
-                         ["Antique Teapot · 4 slots"])
+        self.assertEqual(self.candidate_text(),
+                         [("Antique Teapot", "4 slots")])
         self.assert_rows_fit()
 
     def test_state_changes_remap_and_candidate_sizes_stay_attached(self):
         self.show_sample()
         self.overlay.show_result({"kind": "group", "group": "Group test",
-                                  "items": [("classified_docs", "red"),
+                                  "items": [("thermal_module", "red"),
                                             ("artillery_scope", "gold"),
                                             ("target_locator", "red"),
                                             ("future_item_not_yet_verified", "purple")]})
         self.assert_passive()
-        expected = ["Classified Documents · 2 slots", "Artillery Scope · 3 slots",
-                    "Target Locator Module · 4 slots",
-                    "future_item_not_yet_verified · ? slots"]
-        self.assertEqual([row.cget("text") for row in self.labels()], expected,
+        expected = [("Thermal Imaging Module", "2 slots"), ("Artillery Scope", "3 slots"),
+                    ("Target Locator Module", "4 slots"),
+                    ("future_item_not_yet_verified", "? slots")]
+        self.assertEqual(self.candidate_text(), expected,
                          "Keep unknown candidates, each with its own size label")
-        self.assertEqual([row.cget("fg") for row in self.labels()],
+        self.assertEqual([name.cget("fg") for name, _ in self.candidates()],
                          [self.app.theme[c] for c in ("red", "gold", "red", "purple")])
         self.assert_rows_fit()
         before = self.user32.GetForegroundWindow()
         self.overlay.redraw()
         self.assert_passive()
-        self.assertEqual([row.cget("text") for row in self.labels()], expected)
+        self.assertEqual(self.candidate_text(), expected)
         self.assertEqual(self.user32.GetForegroundWindow(), before)
         self.overlay.hide()
         self.root.update()
@@ -162,7 +175,7 @@ class OverlayBehaviorTests(unittest.TestCase):
             with self.subTest(sound_id=sound_id):
                 self.overlay.show_result(entry)
                 self.assert_candidate_rows(entry)
-                self.assertTrue(all("?" not in row.cget("text") for row in self.labels()),
+                self.assertTrue(all("?" not in size for _, size in self.candidate_text()),
                                 "Every catalog candidate now has a verified slot count")
                 self.assert_passive()
 
@@ -175,6 +188,34 @@ class OverlayBehaviorTests(unittest.TestCase):
                     self.assert_candidate_rows(ITEM_MAP[sound_id])
                     self.assert_rows_fit()
                     self.assert_passive()
+
+    def test_red_odds_fit_and_remain_passive(self):
+        self.app.i18n.set_lang("zh")
+        for scale in (70, 100, 160):
+            self.overlay.options = OverlayOptions(scale=scale, rarities=("red",))
+            self.overlay.show_result(ITEM_MAP[18])
+            self.assert_passive()
+            for row in self.rows():
+                badge, name, odds = row.winfo_children()
+                for label in (badge, name, odds):
+                    self.assertGreaterEqual(label.winfo_width(), label.winfo_reqwidth())
+                    self.assertGreaterEqual(label.winfo_height(), label.winfo_reqheight())
+                self.assertLessEqual(odds.winfo_rootx() + odds.winfo_width(),
+                                     self.overlay.win.winfo_rootx() + self.overlay.win.winfo_width())
+
+    def test_saved_position_and_scale_keep_filtered_window_passive(self):
+        self.overlay.options = OverlayOptions((48, 80), 120, ("red",))
+        self.overlay.show_result(ITEM_MAP[10])
+        self.assert_passive()
+        self.assertGreater(self.overlay.win.winfo_width(), 432)
+        self.assertEqual((self.overlay.win.winfo_x(), self.overlay.win.winfo_y()), (48, 80))
+        self.assertEqual(len(self.rows()), 2)
+        self.overlay.options = OverlayOptions(rarities=("blue",))
+        self.overlay.show_result(ITEM_MAP[32])
+        self.assertFalse(self.user32.IsWindowVisible(self.hwnd()))
+        self.overlay.show_result(ITEM_MAP[36])
+        self.assertEqual(len(self.rows()), 1)
+        self.assert_passive()
 
     def test_result_hides_after_four_seconds(self):
         self.show_sample()

@@ -1,18 +1,13 @@
-# -*- coding: utf-8 -*-
-"""
-overlay.py —— 置顶识别浮窗
-================================================================
-开始监听后在屏幕右上角显示：
-  - 空闲时隐藏；识别后逐项显示全部候选物品及各自占格。
-  - 4 秒后自动隐藏；鼠标穿透、不激活；不显示诊断信息。
-"""
+"""Display matching candidates in a passive Windows overlay for four seconds."""
 
 import ctypes
 import ctypes.wintypes as wt
 import sys
 import tkinter as tk
 
-from arena_audio_detector.items_data import item_slots
+from arena_audio_detector.items_data import item_slots, visible_candidates
+from arena_audio_detector.merchant_odds import OFFERS
+from arena_audio_detector.settings_store import OverlayOptions
 
 WIDTH = 360
 
@@ -55,8 +50,88 @@ if sys.platform == "win32":
     _user32.SetWindowPos.restype = wt.BOOL
 
 
+def place_window(win, position, width, height):
+    screen_width, screen_height = win.winfo_screenwidth(), win.winfo_screenheight()
+    x, y = position if position is not None else (screen_width - width - 32, 60)
+    x = max(0, min(x, screen_width - width))
+    y = max(0, min(y, screen_height - height))
+    win.geometry(f"{width}x{height}+{x}+{y}")
+    return x, y
+
+
+def offer_text(app, key):
+    tiers = app.tr("tier_labels").split()
+    return "  ".join(f"{tiers[tier]}{price}/{chance}%"
+                     for tier, price, chance in OFFERS[key])
+
+
+def draw_rows(body, app, candidates, percent, rarities):
+    """Use identical row layout for the editor and the passive in-game window."""
+    t = app.theme
+    for widget in body.winfo_children():
+        widget.destroy()
+    factor = percent / 100
+    width = min(round(WIDTH * factor), body.winfo_screenwidth())
+    pad = round(12 * factor)
+    body.configure(bg=t["bg"], padx=pad, pady=round(9 * factor))
+    detailed = rarities == ("red",)
+    rows = []
+    for index, (key, color) in enumerate(candidates):
+        slots = item_slots(key)
+        size = app.tr("ov_slots_compact", sizes=str(slots) if slots is not None else "?")
+        bg = t["bg"] if index % 2 == 0 else t["alternate"]
+        row = tk.Frame(body, bg=bg, padx=pad//2, pady=round(4 * factor))
+        row.pack(fill="x")
+        badge = tk.Label(row, text=size, bg=bg, fg=t["fg"], padx=0)
+
+        name = tk.Label(row, text=app.i18n.item(key), bg=bg, fg=t[color],
+                        anchor="w", justify="left")
+        odds = None
+        if detailed:
+            odds = tk.Label(row, text=offer_text(app, key), bg=bg, fg=t["fg"],
+                            anchor="w", justify="left", padx=0)
+            row.columnconfigure(0, weight=1)
+            name.grid(row=0, column=0, sticky="ew")
+            badge.grid(row=0, column=1, padx=pad)
+            odds.grid(row=0, column=2, sticky="w")
+        else:
+            badge.pack(side="right")
+            name.pack(side="left", fill="x", expand=True)
+        rows.append((row, name, badge, odds))
+    # Reduce row height for long lists on short displays without dropping candidates.
+    font_size = round(11 * factor)
+    while True:
+        if detailed:
+            for _, name, badge, odds in rows:
+                odds.configure(font=("Microsoft YaHei UI", font_size - 1), wraplength=0)
+                name.configure(font=("Microsoft YaHei UI", font_size, "bold"), wraplength=0)
+                badge.configure(font=("Microsoft YaHei UI", font_size - 1, "bold"))
+            column = min(max(odds.winfo_reqwidth() + 8 for _, _, _, odds in rows),
+                         int(body.winfo_screenwidth() * 0.65))
+            name_width = max(round(130 * factor), max(name.winfo_reqwidth() for _, name, _, _ in rows))
+            width = min(body.winfo_screenwidth(), column + name_width + 5*pad + 12
+                        + max(badge.winfo_reqwidth() for _, _, badge, _ in rows))
+        for row, name, badge, odds in rows:
+            badge.configure(font=("Microsoft YaHei UI", font_size - 1, "bold"))
+            available = width - 3*pad - badge.winfo_reqwidth() - 12
+            if detailed:
+                row.columnconfigure(2, minsize=column)
+                if odds.winfo_reqwidth() > column:
+                    odds.configure(wraplength=column - 4)
+                available -= column + 2*pad
+            name.configure(font=("Microsoft YaHei UI", font_size, "bold"), wraplength=max(60, available))
+        body.update_idletasks()
+        if body.winfo_reqheight() <= body.winfo_screenheight() - 36 or font_size <= 8:
+            break
+        font_size -= 1
+        for row, _, _, _ in rows:
+            row.configure(pady=1)
+    return width, max(round(52*factor), body.winfo_reqheight())
+
+
 class OverlayWindow:
-    def __init__(self, app):
+    def __init__(self, app, options: OverlayOptions):
+        self.options = options
         self.app = app
         self._reset_job = None
         self.state = "wait"
@@ -68,38 +143,20 @@ class OverlayWindow:
             self.win.attributes("-toolwindow", True)
         self.win.attributes("-topmost", True)
         self.win.bind("<Map>", self._on_map, add="+")
-        self.x = self.win.winfo_screenwidth() - WIDTH - 32
-        self.y = 60
-        self.win.geometry("%dx72+%d+%d" % (WIDTH, self.x, self.y))
         self.win.protocol("WM_DELETE_WINDOW", self.hide)
-        self.body = tk.Frame(self.win, padx=12, pady=8)
+        self.win.configure(bg=app.theme["bg"])
+        self.body = tk.Frame(self.win)
         self.body.pack(fill="both", expand=True)
-        self.redraw()
 
     def redraw(self):
-        t = self.app.theme
-        self.win.configure(bg=t["bg"])
-        self.body.configure(bg=t["bg"])
-        for widget in self.body.winfo_children():
-            widget.destroy()
-        if self.result:
-            candidates = ([(self.result["item"], self.result.get("color", "red"))]
-                          if self.result["kind"] == "single"
-                          else self.result["items"])
-            # Every sound-sharing candidate keeps its own name, rarity and size.
-            # Unknown dimensions never remove a candidate or imply a known size.
-            for key, color in candidates:
-                slots = item_slots(key)
-                size = self.app.tr("ov_slots_compact",
-                                   sizes=str(slots) if slots is not None else "?")
-                text = "%s · %s" % (self.app.i18n.item(key), size)
-                tk.Label(self.body, text=text, bg=t["bg"],
-                         fg=t.get(color, t["fg"]),
-                         font=("Segoe UI", 12), anchor="w", justify="left",
-                         wraplength=WIDTH - 24).pack(fill="x", pady=1)
-        self.win.update_idletasks()
-        height = max(52, self.body.winfo_reqheight())
-        self.win.geometry("%dx%d+%d+%d" % (WIDTH, height, self.x, self.y))
+        if self.result is None:
+            return
+        candidates = visible_candidates(self.result, self.options.rarities)
+        if not candidates:
+            self.show_wait()
+            return
+        width, height = draw_rows(self.body, self.app, candidates, self.options.scale, self.options.rarities)
+        place_window(self.win, self.options.position, width, height)
         self._apply_input_passthrough()
 
     def show_wait(self):
@@ -119,6 +176,8 @@ class OverlayWindow:
         self.state = "result"
         self.result = entry
         self.redraw()
+        if not self.result:
+            return
         self.show()
         self._reset_job = self.win.after(4000, self.show_wait)
 
