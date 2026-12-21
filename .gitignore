@@ -10,3 +10,4 @@ runtime_status.json
 .env.*
 *.pem
 *.key
+/release/

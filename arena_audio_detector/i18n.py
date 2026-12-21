@@ -1,0 +1,275 @@
+"""Use the system language for controls and item names."""
+
+import ctypes
+
+LANGS = (
+    ("zh", "中文"),
+    ("en", "English"),
+    ("ja", "日本語"),
+    ("ru", "Русский"),
+)
+DEFAULT_LANG = "en"
+
+
+# --------------------------------------------------------------------------
+# 系统语言检测
+# --------------------------------------------------------------------------
+
+def detect_system_language():
+    # Windows GetUserDefaultUILanguage -> 主语言 ID（低 8 位）
+    try:
+        lcid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+        prim = lcid & 0xFF
+        table = {0x04: "zh", 0x09: "en", 0x11: "ja", 0x19: "ru"}
+        if prim in table:
+            return table[prim]
+    except Exception:
+        pass
+    # 兜底：Python locale
+    try:
+        import locale
+        loc = (locale.getdefaultlocale()[0] or "").lower()
+        for pre, code in (("zh", "zh"), ("ja", "ja"), ("ru", "ru"), ("en", "en")):
+            if loc.startswith(pre):
+                return code
+    except Exception:
+        pass
+    return DEFAULT_LANG
+
+
+# --------------------------------------------------------------------------
+# UI 字符串
+# --------------------------------------------------------------------------
+
+STR = {
+    "zh": {
+        "edition_notice": "以下为上游协议原文。本版不监控进程，不阻止截图或录屏。",
+        "title": "暗区音效识别",
+        "source": "音频来源",
+        "loopback": "播放",
+        "input": "输入",
+        "refresh": "刷新",
+        "start": "开始监听",
+        "stop": "停止监听",
+        "idle": "未监听",
+        "listening": "监听中",
+        "starting": "正在连接",
+        "reconnecting": "正在重连",
+        "failed": "连接失败，请刷新或更换设备",
+        "match_error": "识别失败，请重新启动监听",
+        "no_device": "请连接音频设备后刷新",
+        "hk_failed": "快捷键不可用，点击修改",
+        "ov_slots_compact": "{sizes} 格",
+        "license_title": "用户协议与免责声明",
+        "license_check": "我已阅读并同意遵守本协议",
+        "license_accept": "同意并进入",
+        "license_missing": "未找到协议文件，请从发行包获取 EULA.md。",
+        "notice_title": "免责声明",
+        "purpose": "本软件仅供个人学习与技术交流，请遵守游戏规则。",
+        "risk": "识别结果可能有误。使用第三方工具可能导致账号受限或封禁。如游戏规则禁止使用，请退出。",
+        "deletion": "建议在下载后 24 小时内删除试用副本。",
+        "terms": "查看协议",
+        "continue": "我已知晓",
+        "exit": "退出",
+        "record": "按下组合键 · Esc 取消",
+        "invalid_key": "请加修饰键或按 F 键",
+        "conflict": "不可用，保留 {shortcut}"
+    },
+    "en": {
+        "edition_notice": "The original agreement follows. This edition does not monitor processes or block screen capture.",
+        "title": "Arena Audio Detector",
+        "source": "Audio source",
+        "loopback": "Playback",
+        "input": "Input",
+        "refresh": "Refresh",
+        "start": "Start",
+        "stop": "Stop",
+        "idle": "Idle",
+        "listening": "Listening",
+        "starting": "Connecting",
+        "reconnecting": "Reconnecting",
+        "failed": "Connection failed. Refresh or change source.",
+        "match_error": "Recognition failed. Restart listening.",
+        "no_device": "Connect an audio device and refresh",
+        "hk_failed": "Unavailable · click to edit",
+        "ov_slots_compact": "{sizes} slots",
+        "license_title": "License Agreement & Disclaimer",
+        "license_check": "I have read and agree to comply with this agreement",
+        "license_accept": "Agree & Continue",
+        "license_missing": "Agreement file not found. Obtain EULA.md from the release.",
+        "notice_title": "Disclaimer",
+        "purpose": "For personal learning and discussion. Follow the game rules.",
+        "risk": "Results may be inaccurate. Third-party tools may lead to account restrictions or bans. Exit if the game prohibits them.",
+        "deletion": "We recommend deleting the evaluation copy within 24 hours of downloading it.",
+        "terms": "Terms",
+        "continue": "Continue",
+        "exit": "Exit",
+        "record": "Press keys · Esc cancels",
+        "invalid_key": "Use a modifier or F key",
+        "conflict": "Kept {shortcut} · unavailable"
+    },
+    "ja": {
+        "edition_notice": "以下は原版の規約です。本版ではプロセス監視や画面キャプチャの制限を行いません。",
+        "title": "アリーナ音声認識",
+        "source": "音声入力",
+        "loopback": "再生",
+        "input": "入力",
+        "refresh": "更新",
+        "start": "開始",
+        "stop": "停止",
+        "idle": "停止中",
+        "listening": "認識中",
+        "starting": "接続中",
+        "reconnecting": "再接続中",
+        "failed": "接続できません。更新または入力を変更してください。",
+        "match_error": "認識に失敗しました。再開してください。",
+        "no_device": "機器を接続して更新してください",
+        "hk_failed": "使用不可 · クリックで変更",
+        "ov_slots_compact": "{sizes} マス",
+        "license_title": "利用規約と免責事項",
+        "license_check": "本規約を読み、遵守することに同意します",
+        "license_accept": "同意して続行",
+        "license_missing": "規約ファイルが見つかりません。配布パッケージから EULA.md を取得してください。",
+        "notice_title": "免責事項",
+        "purpose": "個人の学習・技術交流用です。ゲームの規約に従ってください。",
+        "risk": "誤認識やアカウント停止の可能性があります。外部ツールが禁止されている場合は終了してください。",
+        "deletion": "試用コピーはダウンロード後24時間以内の削除をお勧めします。",
+        "terms": "規約",
+        "continue": "確認しました",
+        "exit": "終了",
+        "record": "キーを入力 · Esc で取消",
+        "invalid_key": "修飾キーまたは F キーを使用",
+        "conflict": "変更不可 · {shortcut} を維持"
+    },
+    "ru": {
+        "edition_notice": "Ниже приведено исходное соглашение. Эта версия не отслеживает процессы и не блокирует захват экрана.",
+        "title": "Распознавание звуков",
+        "source": "Источник звука",
+        "loopback": "Выход",
+        "input": "Вход",
+        "refresh": "Обновить",
+        "start": "Запустить",
+        "stop": "Остановить",
+        "idle": "Остановлено",
+        "listening": "Активно",
+        "starting": "Подключение",
+        "reconnecting": "Переподключение",
+        "failed": "Нет подключения. Смените источник.",
+        "match_error": "Ошибка. Запустите снова.",
+        "no_device": "Подключите устройство и обновите список",
+        "hk_failed": "Недоступно · изменить",
+        "ov_slots_compact": "{sizes} ячеек",
+        "license_title": "Лицензионное соглашение и отказ от ответственности",
+        "license_check": "Я прочитал и обязуюсь соблюдать это соглашение",
+        "license_accept": "Принять и продолжить",
+        "license_missing": "Файл соглашения не найден. Получите EULA.md из комплекта поставки.",
+        "notice_title": "Предупреждение",
+        "purpose": "Для личного обучения и обмена опытом. Соблюдайте правила игры.",
+        "risk": "Возможны ошибки распознавания и блокировка аккаунта. Если правила запрещают сторонние программы, выйдите.",
+        "deletion": "Рекомендуем удалить пробную копию в течение 24 часов после скачивания.",
+        "terms": "Условия",
+        "continue": "Понятно",
+        "exit": "Выход",
+        "record": "Нажмите клавиши · Esc",
+        "invalid_key": "Модификатор или F-клавиша",
+        "conflict": "Оставлено {shortcut}"
+    }
+}
+
+
+ITEMS_RAW = {
+ # Merchant additions (2026-12-21). Unknown localizations use the site's English.
+ # Chinese labels: MoreFun author posts https://www.gcores.com/articles/209015
+ # and https://www.gcores.com/articles/205312 (EEG / Phaethon's Clock);
+ # update text https://www.vgover.com/news/218825 (record / Amber Heart);
+ # https://news.17173.com/content/11102026/001547044.shtml (Double-Neck Lute).
+ "northern_stars_drink": ("Northern Stars Amber Drink",) * 4,
+ "amber_heart": ("琥珀天心", "Amber Heart of Heaven", "Amber Heart of Heaven", "Amber Heart of Heaven"),
+ "mrid_laptop": ("MRID Clamshell Laptop",) * 4,
+ "civilization_record": ("文明之声", "Voice of Civilization Gold Record", "Voice of Civilization Gold Record", "Voice of Civilization Gold Record"),
+ "eeg": ("脑电装置", "EEG", "EEG", "EEG"),
+ "phaethon_clock": ("法厄同之钟", "Phaethon's Clock", "Phaethon's Clock", "Phaethon's Clock"),
+ "double_neck_lute": ("双颈鲁特琴", "Double-Neck Lute", "Double-Neck Lute", "Double-Neck Lute"),
+ "studio_monitor": ("Studio Monitor",) * 4,
+ "teapot":   ("古董茶壶", "Antique Teapot", "アンティークティーポット", "Старинный чайник"),
+ "vase":     ("花瓶", "Vase", "花瓶", "Ваза"),
+ "necklace": ("宝石项链 / 卡莫纳之星", "Gem Necklace / Star of Kamona",
+              "宝石ネックレス / カモナの星", "Ожерелье / Звезда Камоны"),
+ "lion":     ("狮子", "Lion", "ライオン", "Лев"),
+ "classified_docs": ("机密文件", "Classified Documents", "機密文書", "Секретные документы"),
+ "thermal_module": ("热成像模块", "Thermal Imaging Module", "サーマルモジュール", "Тепловизорный модуль"),
+ "target_locator": ("目标定位模块", "Target Locator Module", "目標測位モジュール", "Модуль целеуказания"),
+ "antenna": ("天线", "Antenna", "アンテナ", "Антенна"),
+ "artillery_scope": ("炮队镜", "Artillery Scope", "砲隊鏡", "Артиллерийская труба"),
+ "oscilloscope": ("示波器", "Oscilloscope", "オシロスコープ", "Осциллограф"),
+ "game_console": ("游戏机", "Game Console", "ゲーム機", "Игровая приставка"),
+ "gyroscope": ("三轴陀螺仪", "Three-Axis Gyroscope", "3軸ジャイロ", "Трёхосевой гироскоп"),
+ "hemera_menu": ("赫芙拉彩蛋", "Hefra Egg", "ヘフラの卵", "Яйцо Хефры"),
+ "lens_array": ("同步阵列镜片", "Skyhook Synchronized Array Mirror", "レンズアレイ", "Набор линз"),
+ "capsule_tv": ("胶囊电视", "Capsule TV", "カプセルTV", "Капсульный ТВ"),
+ "chaos_matter": ("混沌质", "Chaos Matter", "カオス物質", "Вещество хаоса"),
+ "armillary": ("承天浑仪", "Armillary Sphere", "浑儀", "Армиллярная сфера"),
+ "quantum2000": ("量子2000", "Quantum 2000", "量子2000", "Квантум 2000"),
+ "lyre": ("里拉琴", "Lyre", "リラ", "Лира"),
+ "prototype_module": ("原型机模块", "Prototype Module", "プロトタイプモジュール", "Модуль прототипа"),
+ "rebar_cutter": ("钢筋剪", "Rebar Cutter", "鉄筋カッター", "Кусачки для арматуры"),
+ "hydraulic_wrench": ("液压扳手", "Hydraulic Wrench", "油圧レンチ", "Гидравлический ключ"),
+ "drill": ("电钻", "Power Drill", "電動ドリル", "Дрель"),
+ "tool_kit": ("工具套组", "Tool Kit", "ツールキット", "Набор инструментов"),
+ "artillery_shell": ("炮弹", "Artillery Shell", "砲弾", "Артиллерийский снаряд"),
+ "destiny_tablet": ("大金天命泥板", "Destiny Clay Tablet", "天命の粘土板", "Глиняная табличка судьбы"),
+ "utopia": ("理想国", "Utopia", "理想郷", "Утопия"),
+ "steel_pipe": ("钢管", "Steel Pipe", "スチールパイプ", "Стальная труба"),
+ "car_battery": ("汽车蓄电池", "Car Battery", "カーバッテリー", "Автомобильный аккумулятор"),
+ "titanium_plate": ("钛合金钢板", "Titanium Alloy Plate", "チタン合金板", "Титановая пластина"),
+ "golden_mask": ("大金黄金面具", "Golden Mask", "黄金マスク", "Золотая маска"),
+ "aerospace_navigator": ("航天导航仪", "Aerospace Navigator", "宇宙ナビゲーター", "Аэрокосмический навигатор"),
+ "peacock_feather": ("孔雀羽扇", "Peacock Fan", "孔雀の羽扇", "Павлиний веер"),
+ "true_matrix": ("真实矩阵", "True Matrix", "トゥルーマトリックス", "Истинная матрица"),
+ "birdcage": ("鸟笼", "Birdcage", "鳥かご", "Птичья клетка"),
+ "dawn": ("黎明", "Dawn", "夜明け", "Рассвет"),
+ "robotic_arm": ("机械手臂", "Robotic Arm", "ロボットアーム", "Роборука"),
+ "aerospace_case": ("航太实验箱", "Aerospace Experiment Case", "宇宙実験ケース", "Аэрокосмический кейс"),
+ "glucose_kit": ("血糖仪套装", "Blood Glucose Meter Kit", "血糖計キット", "Набор глюкометра"),
+ "wiesel_diary": ("维塞尔日记", "Wiesel's Diary", "ヴィーゼルの日記", "Дневник Визеля"),
+ "planet_child": ("行星之子", "Child of the Planet", "星の子", "Дитя планеты"),
+ "nonlinear_detector": ("非线性探测仪", "Nonlinear Detector", "非線形検出器", "Нелинейный детектор"),
+ "military_kit": ("军用工具包", "Military Toolkit", "軍用ツールキット", "Военный набор инструментов"),
+ "white_snake": ("盘蛇金像", "Gold Snake", "蛇の黄金像", "Золотая статуя змеи"),
+ "photoelectric_model": ("光电模型", "Photoelectric Model", "光電モデル", "Фотоэлектрическая модель"),
+ "feast_statue": ("盛宴雕像", "Feast Statue", "饗宴の像", "Статуя пира"),
+ "plaster_statue": ("石膏雕像", "Plaster Statue", "石膏像", "Гипсовая статуя"),
+ "cipher_x7l": ("K7-L密码机", "K7-L Cipher Machine", "K7-L暗号機", "Шифратор K7-L"),
+}
+ITEMS = {k: dict(zip(("zh", "en", "ja", "ru"), v)) for k, v in ITEMS_RAW.items()}
+
+# --------------------------------------------------------------------------
+# I18n 门面
+# --------------------------------------------------------------------------
+
+class I18n:
+    def __init__(self, lang=None):
+        if lang not in dict(LANGS):
+            lang = detect_system_language()
+        self.lang = lang if lang in STR else DEFAULT_LANG
+
+    def set_lang(self, lang):
+        if lang in STR:
+            self.lang = lang
+
+    def t(self, key, **kw):
+        s = STR.get(self.lang, STR[DEFAULT_LANG]).get(key)
+        if s is None:
+            s = STR[DEFAULT_LANG].get(key, key)
+        if kw:
+            try:
+                s = s.format(**kw)
+            except Exception:
+                pass
+        return s
+
+    def item(self, key):
+        d = ITEMS.get(key)
+        if not d:
+            return key
+        return d.get(self.lang) or d[DEFAULT_LANG]

@@ -1,48 +1,52 @@
-# ArenaAudioDetector — 社区维护版
+# 暗区音效识别 · ArenaAudioDetector
 
-保存 2026-12-21 用户确认可用的版本：`1.0-fixed-20261221-red-sounds`。
+Windows 本地音效识别工具。监听《暗区突围：无限》的拾取和放下音效，在屏幕右上角显示候选物品和占用格数。浮窗不抢焦点，鼠标可穿透，4 秒后自动隐藏。
 
-## 直接运行
+**[下载 v1.0.0 · Windows x64 单文件 EXE](https://github.com/flyingpig14/ArenaAudioDetector-Fixed/releases/download/v1.0.0/ArenaAudioDetector_v1.0.0_windows_x64.exe)** · [发行说明](https://github.com/flyingpig14/ArenaAudioDetector-Fixed/releases/tag/v1.0.0)
 
-下载 `release/ArenaAudioDetector-Fixed.exe`，在 Windows 上启动。监听设备选择实际播放游戏声音的 WASAPI 环回设备。当前使用中的配置为 **Alt + ~** 开关监听；全新用户首次运行的代码默认键是 **Ctrl + Alt + S**，可在设置中改为 Alt + ~。按 Esc 下方按键时不需要 Shift。个人设置不随仓库上传。
+无需安装 Python。请先确认游戏规则允许使用此类工具。多个物品可能共用音效，识别结果仅供参考。
 
-浮窗显示所有同音候选，每项附格数；支持鼠标穿透，不抢焦点。
+![音频来源、监听状态及快捷键](docs/images/listening_preview.png)
 
-## 当前实现
+## 使用
 
-- 保留上游 10 个模板及原版指纹算法。
-- 独立补充红色物品相关 10 声组、20 段拾取/放下参考音效。
-- 修复短音效跨采集块、静音尾部和低音量被提前跳过的问题。
-- 同组变体合并判断，共享冷却；暂停和断流清空缓冲。
-- 56 个物品键均带尺寸；其中项链键包含两件同尺寸物品。
+1. 启动 EXE，阅读[免责声明](docs/images/startup_notice.png)。首次使用需确认用户协议。
+2. 在“音频来源”选择游戏实际使用的耳机或扬声器，优先选择标为“播放”的设备。设备未列出时点击“刷新”。
+3. 点击“开始监听”，或按 **Alt + ~** 切换监听。按 Esc 下方的键，不用按 Shift。播放声音时，电平条应有变化。
+4. 如需修改快捷键，点击左下角的按键组合，再按新组合。Esc 取消，注册成功后自动保存。
 
-## 源码运行与打包
+软件在本机实时处理声音，不保存录音。设置保存在 `%APPDATA%\ArenaAudioDetector\settings.json`。详见[识别流程与测试结果](docs/recognition.md)。
 
-需要 Windows、Python 3.12。以下命令在仓库根目录执行：
+## 项目结构
+
+| 路径 | 内容 |
+| --- | --- |
+| [arena_audio_detector/](arena_audio_detector/) | 应用、音频采集、匹配器、浮窗和音效模板 |
+| [tests/](tests/) | 功能测试和非目标音效 |
+| [scripts/](scripts/) | Windows 构建、PyInstaller 配置和离线重放 |
+| [docs/](docs/) | 界面截图、识别说明、物品尺寸和素材来源 |
+| `release/` | 本地构建生成的 EXE，不提交到 Git。正式版由 GitHub Releases 分发 |
+
+## 开发与打包
+
+在 Windows x64 安装 Python 3.12，在仓库根目录打开 PowerShell。
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r source-fixed/requirements-lock.txt
-.venv\Scripts\python.exe source-fixed/main.py
-.venv\Scripts\python.exe -m PyInstaller --noconfirm --distpath dist --workpath build source-fixed/ArenaAudioDetector.spec
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m arena_audio_detector
 ```
 
-## 验证
+运行[测试](docs/recognition.md#离线验证)并打包。
 
 ```powershell
-.venv\Scripts\python.exe -m unittest discover -s source-fixed/tests -p test_*.py
-.venv\Scripts\python.exe diagnostics/verify_merchant_stream.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m scripts.replay_audio
+.\scripts\build_windows.ps1 -Python .\.venv\Scripts\python.exe
 ```
-
-已通过 39 项回归检查、60 次完整分段正样本重放，56 段其他声组未误触发。补充匹配器的合成风噪/白噪、音量和偏移测试另见 diagnostics/merchant-matcher-report.json。用户已反馈本版本完全可用；离线统计不等于测得的实战准确率。
-
-## 目录
-
-- `source-fixed/`：当前运行源码与模板。
-- `source/ArenaAudioDetector/`：用于原版数值等价测试的上游算法和 10 段模板。
-- `diagnostics/`：公开参考测试数据与离线验证脚本、报告。
-- `release/`：当前可运行 EXE 及版本/校验清单。
 
 ## 来源与许可
 
-基于 [ZHZMM/ArenaAudioDetector](https://github.com/ZHZMM/ArenaAudioDetector)，上游版本 `ed384bdab51aba125c0683d0f27b2b2e0f396c55`。原作者版权和 MIT 许可保留于 [LICENSE](LICENSE)。音效、游戏物品及第三方素材的权利归各自权利人，来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+项目最初参考 [ZHZMM/ArenaAudioDetector](https://github.com/ZHZMM/ArenaAudioDetector)，沿用了部分音频采集和浮窗代码。当前识别器仅使用 [ABiBuilder 商人页](https://abibuilder.com/merchant) 的拾取和放下音效。
+
+代码保留原作者 ZHZHMM 与 ND 的 [MIT 版权和许可声明](LICENSE)，另见[用户协议](EULA.md)。游戏音效等第三方素材归各自权利人所有，详见[素材来源](docs/third_party_notices.md)和[物品尺寸资料](docs/item_sizes.md)。
