@@ -66,6 +66,10 @@ class App:
         self.hotkey.start(self.shortcut_value)
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         self.root.deiconify()
+        # The main controls are a normal desktop window, not the result overlay.
+        # Apply after mapping so the native window exists and can leave the topmost band.
+        self.root.update_idletasks()
+        self.root.attributes("-topmost", False)
         self.poll()
         if "--listen" in sys.argv:
             self.start_listening()
