@@ -85,11 +85,11 @@ def size_offers(rows, font_size):
             font = (("Microsoft YaHei UI", font_size, "bold") if index % 2 else
                     ("Microsoft YaHei UI", max(7, font_size - 2)))
             label.configure(font=font)
-            key = badge.cget("text"), index
+            key = badge.slot_count, index
             widths[key] = max(widths.get(key, 0), label.winfo_reqwidth())
     for _, _, badge, panel in rows:
         for index in range(1, len(panel.winfo_children()), 2):
-            panel.columnconfigure(index, minsize=widths[badge.cget("text"), index])
+            panel.columnconfigure(index, minsize=widths[badge.slot_count, index])
     rows[0][0].update_idletasks()
     return max(panel.winfo_reqwidth() for _, _, _, panel in rows)
 
@@ -106,7 +106,7 @@ def draw_non_red(body, app, percent):
     return max(round(130 * factor), body.winfo_reqwidth()), body.winfo_reqheight()
 
 
-def draw_rows(body, app, candidates, percent, rarities):
+def draw_rows(body, app, candidates, percent, rarities, slot_hints=None):
     """Use identical row layout for the editor and the passive in-game window."""
     t = app.theme
     for widget in body.winfo_children():
@@ -123,12 +123,14 @@ def draw_rows(body, app, candidates, percent, rarities):
         if index and slots != previous_slots:
             tk.Frame(body, class_="SlotDivider", bg="#809BC1",
                      height=max(2, round(2 * factor))).pack(fill="x", pady=round(2 * factor))
+        hint = (slot_hints or {}).get(slots) if slots != previous_slots else None
         previous_slots = slots
-        size = app.tr("ov_slots_compact", sizes=str(slots) if slots is not None else "?")
+        size = app.tr(hint) if hint else app.tr("ov_slots_compact", sizes=str(slots) if slots is not None else "?")
         bg = t["bg"] if index % 2 == 0 else t["alternate"]
         row = tk.Frame(body, bg=bg, padx=pad//2, pady=round(4 * factor))
         row.pack(fill="x")
-        badge = tk.Label(row, text=size, bg=bg, fg=t["fg"], padx=0)
+        badge = tk.Label(row, text=size, bg=bg, fg=t["red"] if hint else t["fg"], padx=0)
+        badge.slot_count = slots
 
         name = tk.Label(row, text=app.i18n.item(key), bg=bg, fg=t[color],
                         anchor="w", justify="left")
@@ -199,7 +201,8 @@ class OverlayWindow:
         if self.result["kind"] == "non_red" and self.options.rarities == ("red",):
             width, height = draw_non_red(self.body, self.app, self.options.scale)
         elif candidates:
-            width, height = draw_rows(self.body, self.app, candidates, self.options.scale, self.options.rarities)
+            width, height = draw_rows(self.body, self.app, candidates, self.options.scale,
+                                      self.options.rarities, self.result.get("slot_hints"))
         else:
             self.show_wait()
             return

@@ -30,7 +30,7 @@ ITEM_MAP = {
         ("dvd", BLUE),
     ]},
 
-    18: {"kind": "group", "items": [
+    18: {"kind": "group", "slot_hints": {6: "vertical_six_red"}, "items": [
         ("gyroscope", RED),
         ("hemera_menu", RED),
         ("lens_array", RED),

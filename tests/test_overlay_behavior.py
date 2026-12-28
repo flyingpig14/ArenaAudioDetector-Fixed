@@ -106,6 +106,8 @@ class OverlayBehaviorTests(unittest.TestCase):
             slots = item_slots(key)
             size = self.app.tr("ov_slots_compact",
                                sizes=str(slots) if slots is not None else "?")
+            if key == "gyroscope":
+                size = self.app.tr("vertical_six_red")
             self.assertEqual((label.cget("text"), badge.cget("text")),
                              (self.app.i18n.item(key), size),
                              "Each candidate must retain its own slot count")
@@ -202,6 +204,17 @@ class OverlayBehaviorTests(unittest.TestCase):
         self.overlay.show_result(ITEM_MAP[32])
         self.assert_passive()
         self.assertEqual(len(self.rows()[0].winfo_children()), 3)
+
+    def test_vertical_six_hint_is_limited_to_gyroscope_group(self):
+        self.app.i18n.set_lang("zh")
+        for sound, colors, count in [(18, ("red",), 1), (18, RARITIES, 1),
+                                     (18, ("blue",), 0), (22, ("red",), 0)]:
+            self.overlay.options = OverlayOptions(rarities=colors)
+            self.overlay.show_result(ITEM_MAP[sound])
+            badges = [row.winfo_children()[0].cget("text") for row in self.rows()]
+            self.assertEqual(badges.count("竖6必红"), count)
+            if count:
+                self.assertEqual(badges[:4], ["竖6必红", "6 格", "6 格", "6 格"])
 
     def test_red_odds_fit_and_remain_passive(self):
         self.app.i18n.set_lang("zh")

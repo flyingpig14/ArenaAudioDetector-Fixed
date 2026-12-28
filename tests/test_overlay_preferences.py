@@ -102,6 +102,7 @@ class EditorTests(unittest.TestCase):
         self.select_red()
         rows = self.editor.rows.winfo_children()
         self.assertEqual([i for i, row in enumerate(rows) if row.winfo_class() == "SlotDivider"], [4, 10])
+        self.assertEqual(rows[0].winfo_children()[0].cget("text"), "竖6必红")
         for index, expected in [(0, ["普", "稀", "罕", "罕（高）"]),
                                 (5, ["普", "稀", "稀（高）", "罕", "罕（高）"])]:
             labels = rows[index].winfo_children()[2].winfo_children()

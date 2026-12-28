@@ -127,7 +127,8 @@ class OverlayEditor:
         if colors == ("red",) and self.app.overlay.result and self.app.overlay.result["kind"] == "non_red":
             width, height = draw_non_red(self.rows, self.app, self.scale.get())
         else:
-            width, height = draw_rows(self.rows, self.app, candidates, self.scale.get(), colors)
+            hints = (self.app.overlay.result or {}).get("slot_hints")
+            width, height = draw_rows(self.rows, self.app, candidates, self.scale.get(), colors, hints)
         self.size = width, height + self.handle.winfo_reqheight()
         place_window(self.preview, self.position, *self.size)
         self.preview.deiconify()
