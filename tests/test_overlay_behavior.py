@@ -89,7 +89,7 @@ class OverlayBehaviorTests(unittest.TestCase):
 
     def candidates(self):
         for row in self.rows():
-            size, name = row.winfo_children()
+            size, name = row.winfo_children()[:2]
             yield name, size
 
     def candidate_text(self):
@@ -106,8 +106,6 @@ class OverlayBehaviorTests(unittest.TestCase):
             slots = item_slots(key)
             size = self.app.tr("ov_slots_compact",
                                sizes=str(slots) if slots is not None else "?")
-            if key == "gyroscope":
-                size = self.app.tr("vertical_six_red")
             self.assertEqual((label.cget("text"), badge.cget("text")),
                              (self.app.i18n.item(key), size),
                              "Each candidate must retain its own slot count")
@@ -212,9 +210,12 @@ class OverlayBehaviorTests(unittest.TestCase):
             self.overlay.options = OverlayOptions(rarities=colors)
             self.overlay.show_result(ITEM_MAP[sound])
             badges = [row.winfo_children()[0].cget("text") for row in self.rows()]
-            self.assertEqual(badges.count("竖6必红"), count)
+            notes = [w for row in self.rows() for w in row.winfo_children()
+                     if isinstance(w, tk.Label) and w.cget("text") == "竖6必红"]
+            self.assertEqual(len(notes), count)
             if count:
-                self.assertEqual(badges[:4], ["竖6必红", "6 格", "6 格", "6 格"])
+                self.assertEqual(badges[:4], ["6 格"] * 4)
+                self.assertIs(notes[0].master, self.rows()[0])
 
     def test_red_odds_fit_and_remain_passive(self):
         self.app.i18n.set_lang("zh")
@@ -222,13 +223,20 @@ class OverlayBehaviorTests(unittest.TestCase):
             self.overlay.options = OverlayOptions(scale=scale, rarities=("red",))
             self.overlay.show_result(ITEM_MAP[18])
             self.assert_passive()
+            positions = set()
             for row in self.rows():
-                badge, name, odds = row.winfo_children()
-                for label in (badge, name, odds):
+                badge, name, odds, *notes = row.winfo_children()
+                positions.add((badge.winfo_rootx(), odds.winfo_rootx()))
+                for note in notes:
+                    self.assertLessEqual(name.winfo_rootx() + name.winfo_width(), note.winfo_rootx())
+                    self.assertLessEqual(note.winfo_rootx() + note.winfo_width(), badge.winfo_rootx())
+                for label in row.winfo_children():
                     self.assertGreaterEqual(label.winfo_width(), label.winfo_reqwidth())
                     self.assertGreaterEqual(label.winfo_height(), label.winfo_reqheight())
                 self.assertLessEqual(odds.winfo_rootx() + odds.winfo_width(),
                                      self.overlay.win.winfo_rootx() + self.overlay.win.winfo_width())
+
+            self.assertEqual(len(positions), 1)
 
     def test_saved_position_and_scale_keep_filtered_window_passive(self):
         self.overlay.options = OverlayOptions((48, 80), 120, ("red",))

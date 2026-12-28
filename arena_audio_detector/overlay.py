@@ -5,7 +5,7 @@ import ctypes.wintypes as wt
 import sys
 import tkinter as tk
 
-from arena_audio_detector.items_data import item_slots, visible_candidates
+from arena_audio_detector.items_data import LUTE_RED_CHANCE, LUTE_RED_ITEMS, item_slots, visible_candidates
 from arena_audio_detector.merchant_odds import HIGH_OFFERS, OFFERS
 from arena_audio_detector.settings_store import OverlayOptions
 
@@ -60,8 +60,11 @@ def place_window(win, position, width, height):
 
 
 def offer_labels(app, key):
-    tiers = app.tr("tier_labels").split()
     slots = item_slots(key)
+    if key in LUTE_RED_ITEMS:
+        yield app.tr("red"), LUTE_RED_CHANCE[slots]
+        return
+    tiers = app.tr("tier_labels").split()
     for tier, price, chance in OFFERS[key]:
         suffix = app.tr("high_offer") if (slots, tier, price) in HIGH_OFFERS else ""
         yield tiers[tier] + suffix, chance
@@ -72,26 +75,27 @@ def draw_offers(row, app, key, bg, pad):
     for index, (label, chance) in enumerate(offer_labels(app, key)):
         tk.Label(panel, text=label, bg=bg, fg="#B2C5E2", padx=0, bd=0).grid(
             row=0, column=2*index, sticky="w", padx=(pad if index else 0, 3))
-        tk.Label(panel, text=f"{chance}%", bg=bg, padx=0, bd=0,
-                 fg=app.theme["fg"] if chance else "#91A3BF").grid(
+        value = "？" if chance is None else f"{chance}%"
+        tk.Label(panel, text=value, bg=bg, padx=0, bd=0,
+                 fg=app.theme["fg"] if chance != 0 else "#91A3BF").grid(
             row=0, column=2*index+1, sticky="e")
     return panel
 
 
 def size_offers(rows, font_size):
     widths = {}
-    for _, _, badge, panel in rows:
+    for _, _, badge, panel, _ in rows:
         for index, label in enumerate(panel.winfo_children()):
             font = (("Microsoft YaHei UI", font_size, "bold") if index % 2 else
                     ("Microsoft YaHei UI", max(7, font_size - 2)))
             label.configure(font=font)
-            key = badge.slot_count, index
+            key = badge.cget("text"), index
             widths[key] = max(widths.get(key, 0), label.winfo_reqwidth())
-    for _, _, badge, panel in rows:
+    for _, _, badge, panel, _ in rows:
         for index in range(1, len(panel.winfo_children()), 2):
-            panel.columnconfigure(index, minsize=widths[badge.slot_count, index])
+            panel.columnconfigure(index, minsize=widths[badge.cget("text"), index])
     rows[0][0].update_idletasks()
-    return max(panel.winfo_reqwidth() for _, _, _, panel in rows)
+    return max(panel.winfo_reqwidth() for _, _, _, panel, _ in rows)
 
 
 def draw_non_red(body, app, percent):
@@ -125,52 +129,58 @@ def draw_rows(body, app, candidates, percent, rarities, slot_hints=None):
                      height=max(2, round(2 * factor))).pack(fill="x", pady=round(2 * factor))
         hint = (slot_hints or {}).get(slots) if slots != previous_slots else None
         previous_slots = slots
-        size = app.tr(hint) if hint else app.tr("ov_slots_compact", sizes=str(slots) if slots is not None else "?")
+        size = app.tr("ov_slots_compact", sizes=str(slots) if slots is not None else "?")
         bg = t["bg"] if index % 2 == 0 else t["alternate"]
         row = tk.Frame(body, bg=bg, padx=pad//2, pady=round(4 * factor))
         row.pack(fill="x")
-        badge = tk.Label(row, text=size, bg=bg, fg=t["red"] if hint else t["fg"], padx=0)
-        badge.slot_count = slots
+        badge = tk.Label(row, text=size, bg=bg, fg=t["fg"], padx=0)
 
         name = tk.Label(row, text=app.i18n.item(key), bg=bg, fg=t[color],
                         anchor="w", justify="left")
-        odds = None
-        if detailed:
-            odds = draw_offers(row, app, key, bg, pad)
-            row.columnconfigure(0, weight=1)
-            name.grid(row=0, column=0, sticky="ew")
-            badge.grid(row=0, column=1, padx=pad)
-            odds.grid(row=0, column=2, sticky="w")
-        else:
-            badge.pack(side="right")
-            name.pack(side="left", fill="x", expand=True)
-        rows.append((row, name, badge, odds))
+        row.columnconfigure(0, weight=1)
+        name.grid(row=0, column=0, sticky="ew")
+        badge.grid(row=0, column=2, padx=pad if detailed else 0)
+        odds = draw_offers(row, app, key, bg, pad) if detailed else None
+        if odds is not None:
+            odds.grid(row=0, column=3, sticky="w")
+        note = None
+        if hint:
+            note = tk.Label(row, text=app.tr(hint), bg=bg, fg=t["red"], padx=0)
+            note.grid(row=0, column=1, padx=(0, 0 if detailed else pad))
+        rows.append((row, name, badge, odds, note))
     # Reduce row height for long lists on short displays without dropping candidates.
     font_size = round(11 * factor)
     while True:
+        for _, _, _, _, note in rows:
+            if note is not None:
+                note.configure(font=("Microsoft YaHei UI", font_size - 1, "bold"))
         if detailed:
-            for _, name, badge, odds in rows:
+            for _, name, badge, _, _ in rows:
                 name.configure(font=("Microsoft YaHei UI", font_size, "bold"), wraplength=0)
                 badge.configure(font=("Microsoft YaHei UI", font_size - 1, "bold"))
             column = size_offers(rows, font_size)
             if column + 5*pad + 140 > body.winfo_screenwidth() and font_size > 7:
                 font_size -= 1
                 continue
-            name_width = max(round(130 * factor), max(name.winfo_reqwidth() for _, name, _, _ in rows))
+            name_width = max(round(130 * factor), max(
+                name.winfo_reqwidth() + (note.winfo_reqwidth() if note is not None else 0)
+                for _, name, _, _, note in rows))
             width = min(body.winfo_screenwidth(), column + name_width + 5*pad + 12
-                        + max(badge.winfo_reqwidth() for _, _, badge, _ in rows))
-        for row, name, badge, odds in rows:
+                        + max(badge.winfo_reqwidth() for _, _, badge, _, _ in rows))
+        for row, name, badge, _, note in rows:
             badge.configure(font=("Microsoft YaHei UI", font_size - 1, "bold"))
             available = width - 3*pad - badge.winfo_reqwidth() - 12
+            if note is not None:
+                available -= note.winfo_reqwidth() + (0 if detailed else pad)
             if detailed:
-                row.columnconfigure(2, minsize=column)
+                row.columnconfigure(3, minsize=column)
                 available -= column + 2*pad
             name.configure(font=("Microsoft YaHei UI", font_size, "bold"), wraplength=max(60, available))
         body.update_idletasks()
         if body.winfo_reqheight() <= body.winfo_screenheight() - 36 or font_size <= 8:
             break
         font_size -= 1
-        for row, _, _, _ in rows:
+        for row, _, _, _, _ in rows:
             row.configure(pady=1)
     return width, max(round(52*factor), body.winfo_reqheight())
 

@@ -102,11 +102,26 @@ class EditorTests(unittest.TestCase):
         self.select_red()
         rows = self.editor.rows.winfo_children()
         self.assertEqual([i for i, row in enumerate(rows) if row.winfo_class() == "SlotDivider"], [4, 10])
-        self.assertEqual(rows[0].winfo_children()[0].cget("text"), "竖6必红")
+        self.assertEqual(rows[0].winfo_children()[0].cget("text"), "6 格")
+        self.assertEqual(rows[0].winfo_children()[3].cget("text"), "竖6必红")
         for index, expected in [(0, ["普", "稀", "罕", "罕（高）"]),
                                 (5, ["普", "稀", "稀（高）", "罕", "罕（高）"])]:
             labels = rows[index].winfo_children()[2].winfo_children()
             self.assertEqual([label.cget("text") for label in labels[::2]], expected)
+
+    def test_lute_group_shows_red_chance_by_size_and_keeps_gold_monitor(self):
+        self.app.overlay.result = ITEM_MAP[14]
+        self.select_red()
+        rows = [w.winfo_children() for w in self.editor.rows.winfo_children()
+                if w.winfo_class() != "SlotDivider"]
+        self.assertEqual([(name.cget("text"), badge.cget("text"),
+                           [label.cget("text") for label in odds.winfo_children()])
+                          for badge, name, odds in rows], [
+            ("双颈鲁特琴", "6 格", ["红", "100%"]),
+            ("冰海战船", "6 格", ["红", "100%"]),
+            ("活字印刷组", "6 格", ["红", "100%"]),
+            ("傩戏面具", "4 格", ["红", "？"])])
+        self.assertEqual(visible_candidates(ITEM_MAP[14], ("gold",)), [("studio_monitor", "gold")])
 
     def test_drag_scale_filter_save_and_reopen(self):
         editor = self.editor

@@ -16,7 +16,7 @@ RED_ITEMS = {
     498080003: "dawn", 498080005: "true_matrix", 498080006: "golden_mask",
     498080008: "hemera_menu", 498080009: "lyre", 498080010: "armillary",
     498080011: "peacock_feather", 498080016: "amber_heart", 498080017: "photoelectric_model",
-    498080018: "destiny_tablet", 498080019: "star_of_kamona", 498080025: "double_neck_lute",
+    498080018: "destiny_tablet", 498080019: "star_of_kamona",
     498100001: "aerospace_navigator", 498100003: "gyroscope", 498140001: "prototype_module",
     498140003: "capsule_tv", 498140005: "mrid_laptop",
 }

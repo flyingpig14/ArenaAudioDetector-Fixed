@@ -90,6 +90,9 @@ ITEM_MAP = {
 
     14: {"kind": "group", "items": [
         ("double_neck_lute", RED),
+        ("ice_sea_warship", RED),
+        ("movable_type_set", RED),
+        ("nuo_mask", RED),
         ("studio_monitor", GOLD),
     ]},
 }
@@ -260,15 +263,22 @@ ITEM_SIZE_EVIDENCE = {
     "plaster_statue": ("beskor", "Plaster Sculpture"),
 }
 
-# All current candidates have sourced dimensions. Future unknown items still return None.
+# Player observations specify occupied slots without confirming the orientation.
+OBSERVED_SLOTS = {"ice_sea_warship": 6, "movable_type_set": 6, "nuo_mask": 4}
+
+# Sound 14 has no individual weights for these observations. This is the
+# chance of red given the slot count, not the chance of each named item.
+LUTE_RED_CHANCE = {6: 100, 4: None}
+LUTE_RED_ITEMS = {key for key, color in ITEM_MAP[14]["items"] if color == RED}
+
 ITEM_SIZE_UNKNOWN_REASONS = {}
 
 
 
 def item_slots(item_key):
-    """Return verified occupied slots, or None when dimensions are unknown."""
+    """Return the occupied slots, or None when unknown."""
     size = ITEM_SIZES.get(item_key)
-    return size[0] * size[1] if size is not None else None
+    return size[0] * size[1] if size is not None else OBSERVED_SLOTS.get(item_key)
 
 
 def group_items_by_size(items):
